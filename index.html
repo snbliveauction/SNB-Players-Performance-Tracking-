@@ -1941,7 +1941,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     tabs.push(['ballon', 'Ballon d’Or']);
     tabs.push(['moments', 'মুহূর্ত']);
     tabs.push(['team', 'অ্যাডমিন']);
-    if (S.canWrite) tabs.push(['poster', 'পোস্টার']);
+    tabs.push(['poster', 'পোস্টার']);
     tabs.push(['fun', '🎉 মজা']);
     tabs.forEach(function (x) {
       var b = h('button', {
@@ -4568,7 +4568,6 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     fr.readAsDataURL(file);
   }
   function posterView() {
-    if (!S.canWrite) return h('div', { class: 'notice' }, 'পোস্টার বানাতে পারে শুধু অ্যাডমিনরা।');
     var P = psState(), T = PS_TPL.filter(function (t) { return t[0] === P.tpl; })[0], f = P.f[P.tpl];
     var img = h('img', { alt: 'পোস্টার প্রিভিউ', hidden: !P.url, src: P.url || '' }), st = h('p', { class: 'muted small' });
     function again() { psSchedule(img, st); }
@@ -5243,7 +5242,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       var items = [['tournament', 'trophy', 'টুর্নামেন্ট'], ['market', 'market', 'ট্রান্সফার মার্কেট'], ['fantasy', 'fantasy', 'Fantasy'], ['signings', 'pen', 'New Signings'], ['ballon', 'medal', 'Ballon d’Or']];
       if (S.canWrite) items.push(['add', 'plus', 'জয় যোগ']);
       items.push(['power', 'bolt', 'পাওয়ার র‍্যাঙ্কিং'], ['hall', 'book', 'হল অফ ফেম'], ['moments', 'camera', 'মুহূর্ত'], ['team', 'crown', 'অ্যাডমিন প্যানেল']);
-      if (S.canWrite) items.push(['poster', 'pen', 'পোস্টার স্টুডিও']);
+      items.push(['poster', 'pen', 'পোস্টার স্টুডিও']);
       var box = h('div', { id: 'bmore', class: 'bmore', role: 'menu' });
       items.forEach(function (x) {
         box.append(h('button', { type: 'button', role: 'menuitem', 'aria-current': S.tab === x[0] ? 'page' : null, onclick: function () { hpCloseMore(); if (x[0] === 'theme') { themeToggle(); renderTabs(); return; } goTab(x[0]); } }, icoEl(x[1], 20), x[2]));
@@ -6795,7 +6794,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
 
   function renderView() {
     var v = $('#view');
-    if (S.tab === 'poster' && S.canWrite && !S.psForce) { var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && v.contains(ae)) return; }
+    if (S.tab === 'poster' && !S.psForce) { var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && v.contains(ae)) return; }
     var tfh = document.getElementById('tfHost'); if (tfh) tfh.hidden = S.tab !== 'tournament';
     v.textContent = '';
     if (S.tab !== 'notifs' && S.ntc) S.ntc.inView = false;
@@ -6812,7 +6811,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     if (keepId) { var ni = v.querySelector('[data-sid="' + keepId + '"]'); if (ni) { try { ni.focus(); ni.setSelectionRange(keepPos, keepPos); } catch (e) { /* ignore */ } } }
   }
   function refresh() {
-    if (!S.canWrite && (S.tab === 'add' || S.tab === 'poster')) S.tab = 'board';
+    if (!S.canWrite && S.tab === 'add') S.tab = 'board';
     renderHeader();
     renderTabs();
     if (!(S.tab === 'fun' && (S.guess.run || S.spin.busy))) renderView();
