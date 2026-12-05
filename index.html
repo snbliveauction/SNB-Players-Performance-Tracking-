@@ -5685,10 +5685,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       email: scInput('re', { type: 'email', placeholder: 'name@gmail.com', maxlength: 80, inputmode: 'email', autocomplete: 'email' }), wa: scInput('rw', { type: 'tel', placeholder: '01XXXXXXXXX', maxlength: 20, inputmode: 'tel' }),
       fb: scInput('rf', { type: 'url', placeholder: 'https://facebook.com/আপনার-প্রোফাইল', maxlength: 200, inputmode: 'url' }), trx: scInput('rt', { placeholder: '(যেমন) 9AB3XYZ12', maxlength: 30 }) };
     box.append(scField('নাম *', f.name), scField('ইমেইল *', f.email), scField('WhatsApp নম্বর *', f.wa, 'কনফার্মেশন ও ম্যাচের আপডেট এখানে আসবে'), scField('Facebook প্রোফাইল লিংক *', f.fb, 'প্রোফাইলে গিয়ে লিংক কপি করুন'));
-    var gp = h('div', { class: 'sc-gp' }, h('b', null, 'গ্রুপে রেজিস্ট্রেশন পোস্ট'), h('p', { class: 'muted small' }, 'ধাপ ১: নিচের বাটনে আপনার তথ্য কপি করে আমাদের Facebook গ্রুপে পোস্ট করুন। ধাপ ২: পোস্টের লিংক কপি করে নিচের ঘরে দিন।'),
-      h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { var tx = '🏆 ' + t.name + ' — রেজিস্ট্রেশন\nনাম: ' + (f.name.value.trim() || '………') + '\nWhatsApp: ' + (f.wa.value.trim() || '………') + '\n#SNB #SoloCup'; try { navigator.clipboard.writeText(tx); toast('পোস্টের টেক্সট কপি হয়েছে'); } catch (e) { toast('কপি হয়নি'); } } }, 'পোস্টের টেক্সট কপি'),
-        t.groupUrl ? h('a', { class: 'btn sm', href: t.groupUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Facebook গ্রুপে যান') : null));
-    box.append(gp, scField('গ্রুপে করা পোস্টের লিংক *', f.post, 'পোস্ট করার পর “Copy link” দিয়ে লিংক এখানে দিন'));
+    box.append(scField('গ্রুপে করা পোস্টের লিংক *', f.post, 'পোস্ট করার পর “Copy link” দিয়ে লিংক এখানে দিন'));
     if (+t.fee) box.append(scField('পেমেন্ট TrxID *', f.trx, 'এন্ট্রি ফি ৳' + bn(+t.fee) + ' পাঠিয়ে TrxID দিন' + (SC_PAY ? ' · ' + SC_PAY : '')));
     box.append(h('label', { class: 'sc-agree' }, agree, h('span', null, 'আমি নিয়মকানুন মেনে চলব এবং আমার তথ্য সঠিক।')));
     var go = h('button', { type: 'button', class: 'btn block', onclick: async function () {
