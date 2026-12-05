@@ -5403,7 +5403,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       var items = [['tournament', 'trophy', 'টুর্নামেন্ট'], ['market', 'market', 'ট্রান্সফার মার্কেট'], ['fantasy', 'fantasy', 'Fantasy'], ['signings', 'pen', 'New Signings'], ['ballon', 'medal', 'Ballon d’Or']];
       if (S.canWrite) items.push(['add', 'plus', 'জয় যোগ']);
       items.push(['power', 'bolt', 'পাওয়ার র‍্যাঙ্কিং'], ['hall', 'book', 'হল অফ ফেম'], ['moments', 'camera', 'মুহূর্ত'], ['team', 'crown', 'অ্যাডমিন প্যানেল']);
-      items.push(['poster', 'pen', 'পোস্টার স্টুডিও']); items.push(['pass', 'crown', 'সিজন পাস']); items.push(['support', 'spark', 'সাপোর্ট / স্পনসর']);
+      items.push(['poster', 'pen', 'পোস্টার স্টুডিও']); items.push(['pass', 'crown', 'সিজন পাস']);
       var box = h('div', { id: 'bmore', class: 'bmore', role: 'menu' });
       items.forEach(function (x) {
         box.append(h('button', { type: 'button', role: 'menuitem', 'aria-current': S.tab === x[0] ? 'page' : null, onclick: function () { hpCloseMore(); if (x[0] === 'theme') { themeToggle(); renderTabs(); return; } goTab(x[0]); } }, icoEl(x[1], 20), x[2]));
@@ -6987,7 +6987,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     if (!S._tfWarm) { S._tfWarm = true; setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(function () { hpTfEnsure(); var t2 = document.getElementById('tfHost'); if (t2) t2.hidden = S.tab !== 'tournament'; }); }, 2500); }
     if (S.tab === 'fun' && S.spin.busy) return;
     var af = document.activeElement, keepId = af && af.getAttribute && af.getAttribute('data-sid'), keepPos = keepId ? af.selectionStart : 0;
-    v.append(S.tab === 'ballon' ? bdView() : S.tab === 'signings' ? nsView() : S.tab === 'tournament' ? tournamentView() : S.tab === 'home' ? homeView() : S.tab === 'board' ? viewBoard() : S.tab === 'power' ? powerView() : S.tab === 'poster' ? posterView() : S.tab === 'pass' ? passView() : S.tab === 'support' ? supportView() : S.tab === 'add' ? viewAdd() : S.tab === 'hall' ? viewHall() : S.tab === 'fun' ? viewFun() : S.tab === 'moments' ? viewMoments() : S.tab === 'team' ? teamView() : S.tab === 'market' ? marketView() : S.tab === 'fantasy' ? fanView() : S.tab === 'feed' ? feedView() : S.tab === 'notifs' ? ntcView() : viewPlayers());
+    v.append(S.tab === 'ballon' ? bdView() : S.tab === 'signings' ? nsView() : S.tab === 'tournament' ? tournamentView() : S.tab === 'home' ? homeView() : S.tab === 'board' ? viewBoard() : S.tab === 'power' ? powerView() : S.tab === 'poster' ? posterView() : S.tab === 'pass' ? passView() : S.tab === 'add' ? viewAdd() : S.tab === 'hall' ? viewHall() : S.tab === 'fun' ? viewFun() : S.tab === 'moments' ? viewMoments() : S.tab === 'team' ? teamView() : S.tab === 'market' ? marketView() : S.tab === 'fantasy' ? fanView() : S.tab === 'feed' ? feedView() : S.tab === 'notifs' ? ntcView() : viewPlayers());
     snbStagger();
     var cs = v.querySelector('.chips.scroll'); if (cs) cs.scrollTop = S.chipScroll || 0;
     if (keepId) { var ni = v.querySelector('[data-sid="' + keepId + '"]'); if (ni) { try { ni.focus(); ni.setSelectionRange(keepPos, keepPos); } catch (e) { /* ignore */ } } }
