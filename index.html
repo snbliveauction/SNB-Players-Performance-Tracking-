@@ -901,6 +901,25 @@ body {
 .psdot[aria-pressed="true"]{border-color:#fff}
 .psrow{display:flex;gap:10px;flex-wrap:wrap}
 .psroot .preview img{max-height:70vh}
+
+/* ---- dark-gold polish ---- */
+:root { --gold-2:#F6DD8E; --glass:rgba(255,255,255,0.045); }
+body { background-image: radial-gradient(900px 500px at 85% -10%, rgba(231,194,106,0.10), transparent 60%), radial-gradient(700px 420px at -10% 10%, rgba(60,110,160,0.10), transparent 60%), linear-gradient(180deg,#0B1117,#0F151C 40%,#0B1117); background-attachment: fixed; }
+.home-panel, .hx-form, .pkg { background: linear-gradient(160deg, rgba(255,255,255,0.055), rgba(255,255,255,0.015)) , var(--surface); border:1px solid rgba(231,194,106,0.16); box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.home-panel h3 { background: linear-gradient(90deg,#fff,var(--gold-2)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.btn:not(.ghost) { background-image: linear-gradient(135deg,#F6DD8E,#E7C26A 55%,#B88A2A); color:#241a05; box-shadow: 0 6px 18px rgba(231,194,106,0.22); }
+@media (prefers-reduced-motion: no-preference) { .btn:not(.ghost) { background-size:200% 100%; transition: background-position .6s, transform .15s; } .btn:not(.ghost):hover { background-position: 100% 0; } .btn:active { transform: scale(.97); } }
+.bnav { background: rgba(11,17,23,0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top:1px solid rgba(231,194,106,0.18); }
+.bnav button[aria-current="page"] { color: var(--gold-2); }
+@keyframes stgIn { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: no-preference) { .stg { animation: stgIn .45s cubic-bezier(.2,.7,.2,1) both; } }
+.ptr { position:fixed; top:0; left:50%; z-index:99; padding:8px 16px; border-radius:99px; background:var(--surface-2); border:1px solid var(--gold); color:var(--gold-2); font-size:13px; pointer-events:none; }
+.ptr.rdy { background: var(--gold); color:#241a05; }
+.lvb { display:inline-block; padding:2px 8px; border-radius:99px; font-size:11px; font-weight:800; letter-spacing:.06em; color:#241a05; background:linear-gradient(135deg,#F6DD8E,#E7C26A); }
+.xpbar { height:8px; border-radius:99px; background:rgba(255,255,255,0.08); margin:6px 0; overflow:hidden; } .xpbar i { display:block; height:100%; background:linear-gradient(90deg,#B88A2A,#F6DD8E); border-radius:99px; }
+.pass-me, .pkg, .rw { display:flex; align-items:center; gap:12px; padding:10px 0; } .grow { flex:1; min-width:0; }
+.rw { border-bottom:1px solid var(--line); opacity:.55; } .rw.got { opacity:1; } .rwe { font-size:26px; } .rk { width:22px; text-align:center; font-weight:800; color:var(--gold-2); }
+.sup .hx-form input, .pass select { width:100%; margin-bottom:8px; }
 </style>
 
 <style>
@@ -3612,7 +3631,8 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
           h('div', { class: 'bt' }, h('strong', null, x.b.n + (x.on && x.n > 1 ? ' ×' + x.n : '')), h('span', { class: 'd' }, x.b.d)));
       })));
     var fifaBtn = h('button', { class: 'btn hp-share', onclick: function () { openFifa(id); } }, '🃏 Share Player Card');
-    sh.append(head, pro, mkProfileBlock(id), fifaBtn, hpRadar(id), hpTrend(id), tbl, bsec, hist);
+    var seasonBtn = h('button', { class: 'btn hp-share', onclick: function () { openSeason(id); } }, '📅 My Season Card · LV ' + bn(snbLevel(id).lv));
+    sh.append(head, pro, mkProfileBlock(id), fifaBtn, seasonBtn, hpRadar(id), hpTrend(id), tbl, bsec, hist);
     if (S.canWrite) {
       var key = 'player:' + id, act = h('div', { class: 'actions' });
       if (S.confirm === key) {
@@ -4634,6 +4654,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     if (card.kind === 'player' && card.leaders && card.leaders[card.idx]) return drawLeaderPoster(card, W, H, story);
     if (card.kind === 'board') return drawBoardPoster(card, W, H, story);
     if (card.kind === 'fifa') return drawFifaPoster(card, W, H, story);
+    if (card.kind === 'season') return drawSeasonPoster(card, W, H, story);
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var x = cv.getContext('2d');
     var NUM = '"Barlow Condensed","Arial Narrow",sans-serif';
@@ -5221,6 +5242,146 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       h('div', { class: 'sk sk-wide' }), h('div', { class: 'sk sk-wide' }));
   }
   function hpCloseMore() { var m = document.getElementById('bmore'); if (m) m.remove(); }
+  /* ===== Season Pass (XP / level), My Season card, Support page ===== */
+  var SUPPORT = { bkash: '', nagad: '', fee: 50, prize: '', rules: '' }; /* নম্বর/ফি এখানে বসান: bkash:'01XXXXXXXXX' */
+  var LVL_NAMES = ['রুকি', 'প্রসপেক্ট', 'স্টার্টার', 'রেগুলার', 'ভেটেরান', 'এলিট', 'মাস্টার', 'চ্যাম্পিয়ন', 'লিজেন্ড', 'হল অফ ফেমার'];
+  var PASS_REWARDS = [[2, '🖼️', 'সিলভার ফ্রেম'], [4, '✨', 'গোল্ড ফ্রেম'], [6, '💎', 'ডায়মন্ড কার্ড স্টাইল'], [8, '👑', 'লিজেন্ড অরা'], [10, '🏛️', 'হল অফ ফেমার ট্যাগ']];
+  function snbXp(id) {
+    var a = allStats(id), bd = badgesFor(id).filter(function (x) { return x.on; }).length;
+    return Math.round(a.wins * 30 + a.draws * 10 + a.goals * 8 + a.matches * 5 + a.hat * 40 + a.champs * 100 + bd * 25);
+  }
+  function snbLevel(id) {
+    var xp = snbXp(id), lv = Math.min(10, Math.floor(Math.sqrt(xp / 45)) + 1);
+    var lo = Math.pow(lv - 1, 2) * 45, hi = Math.pow(lv, 2) * 45;
+    return { xp: xp, lv: lv, name: LVL_NAMES[lv - 1], pct: lv >= 10 ? 100 : Math.round((xp - lo) / (hi - lo) * 100), next: lv >= 10 ? 0 : hi - xp };
+  }
+  function lvBadge(id) { var L = snbLevel(id); return h('span', { class: 'lvb' }, 'LV ' + bn(L.lv)); }
+  function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) { /* ignore */ } }
+  function passView() {
+    var wrap = h('div', { class: 'stack pass' });
+    var arr = []; S.players.forEach(function (p, id) { var L = snbLevel(id); arr.push({ id: id, p: p, L: L }); });
+    arr.sort(function (a, b) { return b.L.xp - a.L.xp; });
+    var mine = null; try { mine = localStorage.getItem('snb_me'); } catch (e) { }
+    var me = arr.filter(function (x) { return x.id === mine; })[0];
+    wrap.append(h('section', { class: 'home-panel pass-hero' }, h('h3', null, hIco('crown', 'সিজন পাস')),
+      h('p', { class: 'muted small' }, 'প্রতিটি জয়, গোল, ব্যাজ ও ট্রফিতে XP জমে। লেভেল বাড়লে নতুন ফ্রেম ও কার্ড স্টাইল আনলক হয়।')));
+    var mc = h('section', { class: 'home-panel' });
+    if (me) {
+      mc.append(h('div', { class: 'pass-me' }, avatar(me.p, 56), h('div', { class: 'grow' }, h('strong', null, me.p.name), h('div', { class: 'muted small' }, 'লেভেল ' + bn(me.L.lv) + ' · ' + me.L.name + ' · ' + bn(me.L.xp) + ' XP'),
+        h('div', { class: 'xpbar' }, h('i', { style: 'width:' + me.L.pct + '%' })), h('div', { class: 'muted small' }, me.L.next ? 'পরের লেভেলে আর ' + bn(me.L.next) + ' XP' : 'সর্বোচ্চ লেভেল 🎉'))));
+      mc.append(h('button', { type: 'button', class: 'btn ghost block', style: 'margin-top:10px', onclick: function () { try { localStorage.removeItem('snb_me'); } catch (e) { } renderView(); } }, 'অন্য প্লেয়ার বাছুন'));
+    } else {
+      var sel = h('select', { 'aria-label': 'আপনার প্লেয়ার' }, h('option', { value: '' }, 'আপনার নাম বাছুন…'));
+      arr.slice().sort(function (a, b) { return a.p.name.localeCompare(b.p.name); }).forEach(function (x) { sel.append(h('option', { value: x.id }, x.p.name)); });
+      sel.onchange = function () { if (!sel.value) return; try { localStorage.setItem('snb_me', sel.value); } catch (e) { } renderView(); };
+      mc.append(h('h3', null, 'আমার পাস'), sel);
+    }
+    wrap.append(mc);
+    var tr = h('section', { class: 'home-panel' }, h('h3', null, 'রিওয়ার্ড ট্র্যাক'));
+    var myLv = me ? me.L.lv : 0;
+    PASS_REWARDS.forEach(function (r) { tr.append(h('div', { class: 'rw' + (myLv >= r[0] ? ' got' : '') }, h('span', { class: 'rwe' }, r[1]), h('span', { class: 'grow' }, r[2]), h('span', { class: 'muted small' }, myLv >= r[0] ? 'আনলকড ✓' : 'LV ' + bn(r[0])))); });
+    wrap.append(tr);
+    var lb = h('section', { class: 'home-panel' }, h('h3', null, 'XP লিডারবোর্ড'));
+    arr.slice(0, 15).forEach(function (x, i) {
+      lb.append(h('button', { type: 'button', class: 'hx-mv-row', onclick: function () { openSheet('profile', x.id); } }, h('span', { class: 'rk' }, bn(i + 1)), avatar(x.p, 34), h('strong', null, x.p.name), h('span', { class: 'lvb' }, 'LV ' + bn(x.L.lv)), h('span', { class: 'muted small' }, bn(x.L.xp) + ' XP')));
+    });
+    wrap.append(lb);
+    return wrap;
+  }
+  async function drawSeasonPoster(card, W, H, story) {
+    var F = card.season, k = H / 1350, G = '#E7C26A';
+    var NUM = '"Barlow Condensed","Arial Narrow",sans-serif', BN = '"Anek Bangla","Hind Siliguri",system-ui,sans-serif';
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+    var im = null, logo = null; if (F.photo) { try { im = await loadImg(F.photo); } catch (e) { } } try { logo = await loadImg(LOGO); } catch (e) { }
+    var bg = x.createLinearGradient(0, 0, W * 0.6, H); bg.addColorStop(0, '#1b1508'); bg.addColorStop(0.5, '#0a0d12'); bg.addColorStop(1, '#050608'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    var rg = x.createRadialGradient(W * 0.8, H * 0.12, 0, W * 0.8, H * 0.12, 700); rg.addColorStop(0, 'rgba(231,194,106,0.28)'); rg.addColorStop(1, 'rgba(231,194,106,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(231,194,106,0.5)'; x.lineWidth = 3; rr(x, 34, 34, W - 68, H - 68, 28); x.stroke();
+    if (logo) x.drawImage(logo, 70, 70, 90, 90);
+    x.fillStyle = G; x.textAlign = 'left'; x.font = '800 34px ' + NUM; if ('letterSpacing' in x) x.letterSpacing = '8px'; x.fillText('SYLHET NET BREAKERS', 180, 108);
+    x.fillStyle = 'rgba(255,255,255,0.6)'; x.font = '600 26px ' + NUM; x.fillText('MY SEASON · ' + F.year, 180, 144); if ('letterSpacing' in x) x.letterSpacing = '0px';
+    var py = 210 * k, ps = 380;
+    x.save(); x.beginPath(); x.arc(W / 2, py + ps / 2, ps / 2, 0, 7); x.clip();
+    if (im) pCover(x, im, W / 2 - ps / 2, py, ps, ps, 0.1); else { x.fillStyle = '#2a2210'; x.fillRect(W / 2 - ps / 2, py, ps, ps); x.fillStyle = G; x.font = '800 220px ' + BN; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(initial(F.name), W / 2, py + ps / 2); x.textBaseline = 'alphabetic'; }
+    x.restore(); x.lineWidth = 8; x.strokeStyle = G; x.beginPath(); x.arc(W / 2, py + ps / 2, ps / 2, 0, 7); x.stroke();
+    x.textAlign = 'center'; x.fillStyle = '#fff'; fitFont(x, F.name, 900, 96, '800 ', BN); x.fillText(F.name, W / 2, py + ps + 92);
+    x.fillStyle = G; x.font = '700 34px ' + NUM; if ('letterSpacing' in x) x.letterSpacing = '6px'; x.fillText('LEVEL ' + F.lv + ' · ' + F.lvName + ' · OVR ' + F.rating, W / 2, py + ps + 146); if ('letterSpacing' in x) x.letterSpacing = '0px';
+    var top = py + ps + 200, cw = (W - 140 - 30) / 2, ch = 190 * k, items = [['MATCHES', F.matches], ['WINS', F.wins], ['GOALS', F.goals], ['WIN %', F.winPct + '%']];
+    items.forEach(function (it, i) {
+      var cx = 70 + (i % 2) * (cw + 30), cy = top + Math.floor(i / 2) * (ch + 26);
+      var g = x.createLinearGradient(cx, cy, cx, cy + ch); g.addColorStop(0, 'rgba(255,255,255,0.09)'); g.addColorStop(1, 'rgba(255,255,255,0.02)'); x.fillStyle = g; rr(x, cx, cy, cw, ch, 24); x.fill();
+      x.strokeStyle = 'rgba(231,194,106,0.35)'; x.lineWidth = 2; rr(x, cx, cy, cw, ch, 24); x.stroke();
+      x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 ' + Math.round(110 * Math.min(1, k + 0.15)) + 'px ' + NUM; x.fillText(String(it[1]), cx + cw / 2, cy + ch * 0.62);
+      x.fillStyle = G; x.font = '700 28px ' + NUM; if ('letterSpacing' in x) x.letterSpacing = '6px'; x.fillText(it[0], cx + cw / 2, cy + ch * 0.88); if ('letterSpacing' in x) x.letterSpacing = '0px';
+    });
+    var by = top + 2 * (ch + 26) + 20;
+    x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '600 34px ' + BN; x.textAlign = 'center';
+    x.fillText('সেরা স্ট্রিক: ' + F.streak + ' সপ্তাহ  •  হ্যাটট্রিক: ' + F.hat + '  •  ট্রফি: ' + F.champs, W / 2, by + 30);
+    if (F.badges.length) { x.font = '56px system-ui,"Noto Color Emoji",sans-serif'; x.fillText(F.badges.slice(0, 8).join(' '), W / 2, by + 110); }
+    x.fillStyle = 'rgba(231,194,106,0.8)'; x.font = '600 28px ' + NUM; if ('letterSpacing' in x) x.letterSpacing = '5px'; x.fillText('snb-players-performance-tracking.pages.dev'.toUpperCase(), W / 2, H - 70); if ('letterSpacing' in x) x.letterSpacing = '0px';
+    return new Promise(function (res) { cv.toBlob(res, 'image/png'); });
+  }
+  function openSeason(id) {
+    var p = S.players.get(id); if (!p) return;
+    var a = allStats(id), L = snbLevel(id), bd = badgesFor(id).filter(function (x) { return x.on; }).map(function (x) { return x.b.e; });
+    startSpecial('season', { season: { name: p.name, photo: p.photo || null, year: new Date().getFullYear(), lv: L.lv, lvName: L.name.length ? ['ROOKIE', 'PROSPECT', 'STARTER', 'REGULAR', 'VETERAN', 'ELITE', 'MASTER', 'CHAMPION', 'LEGEND', 'HALL OF FAMER'][L.lv - 1] : '', rating: ratingFor(id), matches: a.matches, wins: a.wins, goals: a.goals, winPct: a.matches ? Math.round(a.wins / a.matches * 100) : 0, streak: a.streak, hat: a.hat, champs: a.champs, badges: bd } }, 'MY SEASON', 'season-' + id);
+  }
+  function supportView() {
+    var d = S.site.d || {}, wa = hxUrl(d.wa, 'wa'), fb = hxUrl(d.fb);
+    var send = function (txt) {
+      var num = String(d.wa || '').replace(/\D/g, '');
+      if (num.length >= 10) window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+      else if (wa) window.open(wa, '_blank', 'noopener');
+      else { try { navigator.clipboard.writeText(txt); } catch (e) { } toast('মেসেজ কপি হয়েছে — অ্যাডমিনকে পাঠিয়ে দিন।'); }
+    };
+    var wrap = h('div', { class: 'stack sup' });
+    wrap.append(h('section', { class: 'home-panel' }, h('h3', null, hIco('spark', 'ক্লাবের পাশে থাকুন')), h('p', { class: 'muted small' }, 'স্পনসর, টুর্নামেন্টে অংশগ্রহণ বা ছোট সাপোর্ট — সবই ক্লাবকে এগিয়ে নিয়ে যায়।')));
+    var pk = h('section', { class: 'home-panel' }, h('h3', null, 'স্পনসর প্যাকেজ'));
+    [['🥉', 'ব্রোঞ্জ', 'ওয়েবসাইটে লোগো + সোশ্যাল মিডিয়ায় ধন্যবাদ পোস্ট'], ['🥈', 'সিলভার', 'ব্রোঞ্জ + সাপ্তাহিক পোস্টারে লোগো + হোমে পার্টনার সেকশন'], ['🥇', 'গোল্ড', 'সিলভার + টুর্নামেন্ট নাম (Presented by) + প্রমো ভিডিওতে ব্র্যান্ডিং']].forEach(function (t) {
+      pk.append(h('div', { class: 'pkg' }, h('span', { class: 'rwe' }, t[0]), h('div', { class: 'grow' }, h('strong', null, t[1]), h('div', { class: 'muted small' }, t[2])),
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { send('আসসালামু আলাইকুম, আমি SNB-এর ' + t[1] + ' স্পনসর প্যাকেজ সম্পর্কে জানতে চাই।'); } }, 'জানুন')));
+    });
+    wrap.append(pk);
+    var rg = h('section', { class: 'home-panel' }, h('h3', null, 'টুর্নামেন্ট রেজিস্ট্রেশন'));
+    rg.append(h('p', { class: 'muted small' }, 'এন্ট্রি ফি: ' + (SUPPORT.fee ? '৳' + bn(SUPPORT.fee) : 'অ্যাডমিনকে জিজ্ঞাসা করুন') + (SUPPORT.prize ? ' · প্রাইজ: ' + SUPPORT.prize : '')));
+    var n = h('input', { placeholder: 'আপনার নাম', maxlength: 40 }), g = h('input', { placeholder: 'eFootball ID / গেম নাম', maxlength: 40 }), ph = h('input', { placeholder: 'ফোন / WhatsApp', inputmode: 'tel', maxlength: 20 }), tx = h('input', { placeholder: 'পেমেন্ট TrxID (পেমেন্ট করলে)', maxlength: 30 });
+    rg.append(h('div', { class: 'hx-form' }, n, g, ph, tx, h('button', { type: 'button', class: 'btn block', onclick: function () {
+      if (!n.value.trim() || !g.value.trim()) { toast('নাম ও গেম আইডি লিখুন'); return; }
+      send('🏆 SNB টুর্নামেন্ট রেজিস্ট্রেশন\nনাম: ' + n.value.trim() + '\nগেম ID: ' + g.value.trim() + '\nফোন: ' + ph.value.trim() + (tx.value.trim() ? '\nTrxID: ' + tx.value.trim() : '') + (SUPPORT.fee ? '\nএন্ট্রি ফি: ৳' + SUPPORT.fee : ''));
+    } }, 'WhatsApp-এ রেজিস্ট্রেশন পাঠান')));
+    wrap.append(rg);
+    var dn = h('section', { class: 'home-panel' }, h('h3', null, 'ডোনেশন'));
+    var any = false;
+    [['bKash', SUPPORT.bkash], ['Nagad', SUPPORT.nagad]].forEach(function (m) {
+      if (!m[1]) return; any = true;
+      dn.append(h('div', { class: 'pkg' }, h('div', { class: 'grow' }, h('strong', null, m[0] + ' (Personal)'), h('div', { class: 'muted small' }, m[1])),
+        h('button', { type: 'button', class: 'btn ghost', onclick: function () { try { navigator.clipboard.writeText(m[1]); toast('নম্বর কপি হয়েছে'); } catch (e) { toast(m[1]); } } }, 'কপি')));
+    });
+    if (!any) dn.append(h('p', { class: 'muted small' }, 'ডোনেশন নম্বর শিগগিরই যোগ হবে। এখনই সাহায্য করতে চাইলে নিচের বাটনে মেসেজ দিন।'));
+    dn.append(h('button', { type: 'button', class: 'btn ghost block', style: 'margin-top:10px', onclick: function () { send('আসসালামু আলাইকুম, আমি SNB ক্লাবকে ডোনেশন/সাপোর্ট দিতে চাই।'); } }, 'মেসেজ করুন'));
+    wrap.append(dn);
+    return wrap;
+  }
+  /* mobile feel: staggered entrance + haptics + pull to refresh */
+  function snbStagger() {
+    var v = document.getElementById('view'); if (!v) return;
+    var els = v.querySelectorAll('.home-panel, .hx-mv-row, .pkg, .rw, li, .lb-row, .row-item');
+    for (var i = 0; i < els.length && i < 24; i++) { var e = els[i]; e.classList.remove('stg'); e.style.animationDelay = Math.min(i, 12) * 45 + 'ms'; void e.offsetWidth; e.classList.add('stg'); }
+  }
+  (function () {
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#bnav, #bmore')) haptic(10); }, true);
+    var y0 = null, ind = null, pull = 0;
+    document.addEventListener('touchstart', function (e) { if (window.scrollY <= 0 && !S.sheet && e.touches.length === 1) y0 = e.touches[0].clientY; else y0 = null; }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (y0 == null) return; pull = e.touches[0].clientY - y0;
+      if (pull > 10) { if (!ind) { ind = document.createElement('div'); ind.className = 'ptr'; document.body.append(ind); } ind.style.transform = 'translate(-50%,' + Math.min(pull * 0.5, 70) + 'px)'; ind.textContent = pull > 110 ? '↻ ছেড়ে দিন' : '↓ টেনে রিফ্রেশ'; ind.classList.toggle('rdy', pull > 110); }
+    }, { passive: true });
+    document.addEventListener('touchend', function () {
+      if (ind) { ind.remove(); ind = null; }
+      if (y0 != null && pull > 110) { haptic(20); toast('রিফ্রেশ হচ্ছে…'); setTimeout(function () { location.reload(); }, 250); }
+      y0 = null; pull = 0;
+    }, { passive: true });
+  })();
+
   function hpBottomNav() {
     var nav = document.getElementById('bnav');
     if (!nav) {
@@ -5242,7 +5403,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       var items = [['tournament', 'trophy', 'টুর্নামেন্ট'], ['market', 'market', 'ট্রান্সফার মার্কেট'], ['fantasy', 'fantasy', 'Fantasy'], ['signings', 'pen', 'New Signings'], ['ballon', 'medal', 'Ballon d’Or']];
       if (S.canWrite) items.push(['add', 'plus', 'জয় যোগ']);
       items.push(['power', 'bolt', 'পাওয়ার র‍্যাঙ্কিং'], ['hall', 'book', 'হল অফ ফেম'], ['moments', 'camera', 'মুহূর্ত'], ['team', 'crown', 'অ্যাডমিন প্যানেল']);
-      items.push(['poster', 'pen', 'পোস্টার স্টুডিও']);
+      items.push(['poster', 'pen', 'পোস্টার স্টুডিও']); items.push(['pass', 'crown', 'সিজন পাস']); items.push(['support', 'spark', 'সাপোর্ট / স্পনসর']);
       var box = h('div', { id: 'bmore', class: 'bmore', role: 'menu' });
       items.forEach(function (x) {
         box.append(h('button', { type: 'button', role: 'menuitem', 'aria-current': S.tab === x[0] ? 'page' : null, onclick: function () { hpCloseMore(); if (x[0] === 'theme') { themeToggle(); renderTabs(); return; } goTab(x[0]); } }, icoEl(x[1], 20), x[2]));
@@ -6826,7 +6987,8 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     if (!S._tfWarm) { S._tfWarm = true; setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(function () { hpTfEnsure(); var t2 = document.getElementById('tfHost'); if (t2) t2.hidden = S.tab !== 'tournament'; }); }, 2500); }
     if (S.tab === 'fun' && S.spin.busy) return;
     var af = document.activeElement, keepId = af && af.getAttribute && af.getAttribute('data-sid'), keepPos = keepId ? af.selectionStart : 0;
-    v.append(S.tab === 'ballon' ? bdView() : S.tab === 'signings' ? nsView() : S.tab === 'tournament' ? tournamentView() : S.tab === 'home' ? homeView() : S.tab === 'board' ? viewBoard() : S.tab === 'power' ? powerView() : S.tab === 'poster' ? posterView() : S.tab === 'add' ? viewAdd() : S.tab === 'hall' ? viewHall() : S.tab === 'fun' ? viewFun() : S.tab === 'moments' ? viewMoments() : S.tab === 'team' ? teamView() : S.tab === 'market' ? marketView() : S.tab === 'fantasy' ? fanView() : S.tab === 'feed' ? feedView() : S.tab === 'notifs' ? ntcView() : viewPlayers());
+    v.append(S.tab === 'ballon' ? bdView() : S.tab === 'signings' ? nsView() : S.tab === 'tournament' ? tournamentView() : S.tab === 'home' ? homeView() : S.tab === 'board' ? viewBoard() : S.tab === 'power' ? powerView() : S.tab === 'poster' ? posterView() : S.tab === 'pass' ? passView() : S.tab === 'support' ? supportView() : S.tab === 'add' ? viewAdd() : S.tab === 'hall' ? viewHall() : S.tab === 'fun' ? viewFun() : S.tab === 'moments' ? viewMoments() : S.tab === 'team' ? teamView() : S.tab === 'market' ? marketView() : S.tab === 'fantasy' ? fanView() : S.tab === 'feed' ? feedView() : S.tab === 'notifs' ? ntcView() : viewPlayers());
+    snbStagger();
     var cs = v.querySelector('.chips.scroll'); if (cs) cs.scrollTop = S.chipScroll || 0;
     if (keepId) { var ni = v.querySelector('[data-sid="' + keepId + '"]'); if (ni) { try { ni.focus(); ni.setSelectionRange(keepPos, keepPos); } catch (e) { /* ignore */ } } }
   }
