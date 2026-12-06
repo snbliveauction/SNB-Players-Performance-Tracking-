@@ -994,6 +994,31 @@ body { background-image: radial-gradient(900px 500px at 85% -10%, rgba(231,194,1
 .sc-mini { border-radius:14px; background:linear-gradient(160deg,#18222e,#101820); box-shadow:0 8px 20px rgba(0,0,0,.35); } .sc-r.w { background:linear-gradient(90deg,rgba(231,194,106,.32),rgba(231,194,106,.08)); color:#fff; } .sc-ct { display:inline-block; padding:6px 10px; border-radius:8px; background:rgba(231,194,106,.12); }
 .sc-champ { background:radial-gradient(260px 160px at 50% 0%,rgba(246,221,142,.28),transparent 70%),rgba(231,194,106,.06) !important; box-shadow:0 0 40px rgba(231,194,106,.18); } .sc-crown { filter:drop-shadow(0 4px 12px rgba(231,194,106,.6)); }
 .sc-rc { padding:14px; margin-top:10px; border:1px solid rgba(255,255,255,.07); border-radius:14px; background:rgba(255,255,255,.025); }
+
+/* ---- draw show ---- */
+body.sc-lock { overflow:hidden; }
+.sc-dr { position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; align-items:center; gap:14px; padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom)); overflow-y:auto; color:#fff;
+  background: radial-gradient(600px 380px at 50% 18%, rgba(246,221,142,.22), transparent 70%), repeating-conic-gradient(from 0deg at 50% 22%, rgba(246,221,142,.05) 0 5deg, transparent 5deg 12deg), linear-gradient(180deg,#0d141c,#05080c); animation:scDrIn .5s ease both; }
+@keyframes scDrIn { from { opacity:0; transform:scale(1.04); } to { opacity:1; transform:none; } }
+.sc-dr-x { position:absolute; top:max(14px,env(safe-area-inset-top)); right:14px; width:38px; height:38px; border-radius:50%; border:1px solid rgba(231,194,106,.4); background:rgba(255,255,255,.06); color:#fff; font-size:16px; }
+.sc-dr-t { text-align:center; margin-top:6px; } .sc-dr-t small { display:block; font:800 11px/1 "Barlow Condensed",sans-serif; letter-spacing:.35em; color:var(--gold); } .sc-dr-t b { font-size:30px; background:linear-gradient(90deg,#fff,#F6DD8E); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.sc-dr-pot { padding:6px 14px; border-radius:99px; background:rgba(231,194,106,.14); border:1px solid rgba(231,194,106,.35); color:var(--gold-2); font-weight:700; font-size:13px; }
+.sc-reel, .sc-dr-board { box-sizing:border-box; } .sc-reel { display:flex; align-items:center; justify-content:center; gap:12px; width:min(100%,380px); min-height:84px; padding:14px 18px; border-radius:20px; background:linear-gradient(160deg,#1a2330,#0d141b); border:1px solid rgba(231,194,106,.35); box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 18px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08); transition:box-shadow .25s, transform .25s; }
+.sc-reel b { font-size:24px; letter-spacing:.01em; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:260px; filter:blur(.6px); opacity:.85; }
+.sc-reel.lock { transform:scale(1.04); border-color:#F6DD8E; box-shadow:0 0 0 2px rgba(246,221,142,.5), 0 0 46px rgba(246,221,142,.5), 0 18px 40px rgba(0,0,0,.55); } .sc-reel.lock b { filter:none; opacity:1; color:var(--gold-2); } .sc-reel.done b { color:var(--gold-2); filter:none; opacity:1; }
+.sc-dr-board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; width:min(100%,520px); } @media(min-width:620px){ .sc-dr-board { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.sc-dg { border-radius:14px; padding:10px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); transition:border-color .3s, box-shadow .3s; } .sc-dg.hit { border-color:#F6DD8E; box-shadow:0 0 24px rgba(246,221,142,.4); }
+.sc-dg-h { display:flex; align-items:center; gap:8px; font-weight:800; font-size:13px; margin-bottom:8px; } .sc-dg-h i { display:grid; place-items:center; width:24px; height:24px; border-radius:7px; background:linear-gradient(135deg,#F6DD8E,#B88A2A); color:#241a05; font-style:normal; }
+.sc-dg-s { display:flex; align-items:center; gap:6px; min-height:30px; padding:3px 8px; margin-top:5px; border-radius:9px; background:rgba(0,0,0,.28); color:rgba(255,255,255,.25); font-size:12.5px; } .sc-dg-s b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff; } .sc-dg-s.on { background:linear-gradient(90deg,rgba(231,194,106,.25),rgba(231,194,106,.05)); }
+.sc-dm { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; grid-column:1/-1; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); font-size:14px; position:relative; } .sc-dm em { grid-column:1/-1; font:800 10px/1 "Barlow Condensed",sans-serif; letter-spacing:.25em; color:var(--gold); font-style:normal; } .sc-dm i { font:800 12px "Barlow Condensed",sans-serif; color:var(--gold); font-style:normal; } .sc-dm span { text-align:center; padding:7px; border-radius:9px; background:rgba(0,0,0,.28); color:rgba(255,255,255,.3); min-height:20px; } .sc-dm span.on { color:#fff; font-weight:700; background:linear-gradient(90deg,rgba(231,194,106,.25),rgba(231,194,106,.05)); } .sc-dm.hit { border-color:#F6DD8E; }
+.pop { animation:scPop .5s cubic-bezier(.2,1.4,.4,1) both; } @keyframes scPop { 0% { transform:scale(.6); opacity:0; } 60% { transform:scale(1.08); } 100% { transform:none; opacity:1; } }
+.sc-dr-btns { display:flex; gap:10px; margin-top:4px; padding-bottom:12px; } .sc-live { margin-bottom:10px; }
+
+.sc-ph { display:grid; place-items:center; width:84px; height:84px; border-radius:50%; background:#0b1118; border:2px dashed rgba(231,194,106,.5); font-size:28px; overflow:hidden; flex:none; } .sc-ph.has { border:2px solid var(--gold); } .sc-ph img { width:100%; height:100%; object-fit:cover; }
+.sc-phr { display:flex; align-items:center; gap:14px; } .sc-rimg { width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid var(--gold); }
+.sc-cardbtn { background:linear-gradient(135deg,#F6DD8E,#E7C26A 55%,#B88A2A); margin:6px 0 4px; padding:15px !important; font-size:16px; }
+.sc-sep { display:flex; align-items:center; gap:10px; margin:16px 0 12px; color:var(--muted,#8a97a6); font-size:12.5px; } .sc-sep::before, .sc-sep::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(231,194,106,.4),transparent); }
+.sc-slot small { display:block; font-size:10.5px; color:var(--muted,#8a97a6); font-weight:400; }
 </style>
 
 <style>
@@ -4730,6 +4755,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     if (card.kind === 'fifa') return drawFifaPoster(card, W, H, story);
     if (card.kind === 'season') return drawSeasonPoster(card, W, H, story);
     if (card.kind === 'solochamp') return drawSoloChamp(card, W, H);
+    if (card.kind === 'soloreg') return drawSoloReg(card, W, H);
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var x = cv.getContext('2d');
     var NUM = '"Barlow Condensed","Arial Narrow",sans-serif';
@@ -5494,7 +5520,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
 
   /* ===== SNB Solo Cup ===== */
   var SC = { tours: [], matches: [], regs: [], reps: [], tid: null, sub: 'home', on: false, admOn: false, ready: false, err: false, mUn: null, mTid: null, draw: null, f: {}, busy: false, recon: false, meId: '', fil: 'all', rf: 'pending' };
-  var SC_RULES = "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    function isAdmin() {\n      return request.auth != null\n        && (request.auth.token.email_verified == true\n            || request.auth.token.firebase.sign_in_provider == 'password')\n        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));\n    }\n\n    match /admins/{email} {\n      allow read: if request.auth != null && request.auth.token.email.lower() == email;\n      allow write: if false;\n    }\n\n    match /players/{id} {\n      allow read: if true;\n      allow write: if isAdmin() && request.resource.data.name.size() <= 40;\n      allow delete: if isAdmin();\n    }\n\n    match /adminCards/{id} {\n      allow read: if true;\n      allow write: if isAdmin() && request.resource.data.name.size() <= 40;\n      allow delete: if isAdmin();\n    }\n\n    match /months/{id} {\n      allow read: if true;\n      allow write: if isAdmin() && id.matches('^[0-9]{4}-[0-9]{2}$');\n    }\n\n    match /newSignings/{id} {\n      allow read: if true;\n      allow create, update: if isAdmin() && request.resource.data.photo.size() <= 950000;\n      allow delete: if isAdmin();\n    }\n\n    match /moments/{id} {\n      allow read: if true;\n      allow create: if request.resource.data.keys().hasOnly(['img','cap','ts','by','dev'])\n                    && request.resource.data.img.size() <= 900000;\n      allow update: if false;\n      allow delete: if isAdmin();\n    }\n\n    match /reacts/{id} {\n      allow read: if true;\n      allow create: if request.resource.data.ts == request.time;\n      allow update, delete: if false;\n    }\n    match /predictions/{id} {\n      allow read: if true;\n      allow create: if request.resource.data.ts == request.time;\n      allow update, delete: if false;\n    }\n    match /scores/{id} {\n      allow read: if true;\n      allow create: if request.resource.data.ts == request.time;\n      allow update, delete: if false;\n    }\n    match /votes/{id} {\n      allow read: if true;\n      allow write: if true;\n    }\n\n    // ---- Fantasy: সবাই দেখতে পারবে, প্রতি সপ্তাহে প্রতি ডিভাইসের একটি টিম ----\n    match /fantasy/{id} {\n      allow read: if true;\n      allow create, update: if request.resource.data.keys().hasOnly(['week','dev','name','picks','cap','prices','budget','savedAt'])\n                            && request.resource.data.name is string\n                            && request.resource.data.name.size() <= 24\n                            && request.resource.data.picks is list\n                            && request.resource.data.picks.size() == 5\n                            && id == request.resource.data.week + '_' + request.resource.data.dev;\n      allow delete: if false;\n    }\n\n    // ---- পুশ নোটিফিকেশন টোকেন: কেউ পড়তে পারবে না, শুধু সার্ভার পড়ে (এখন pid সহ) ----\n    match /pushTokens/{id} {\n      allow create, update: if request.resource.data.keys().hasOnly(['token','ts','pid'])\n                            && request.resource.data.token is string\n                            && request.resource.data.token.size() < 600\n                            && request.resource.data.ts is number\n                            && (!('pid' in request.resource.data)\n                                || (request.resource.data.pid is string && request.resource.data.pid.size() <= 60));\n      allow read, delete: if false;\n    }\n\n    // ---- নোটিফিকেশন তালিকা: সবাই পড়তে পারবে, লেখে শুধু সার্ভার ----\n    match /notifications/{id} {\n      allow read: if true;\n      allow write: if false;\n    }\n\n    // ---- সাইটের কন্টাক্ট ও পার্টনার (নতুন): সবাই পড়তে পারবে, লেখে শুধু অ্যাডমিন ----\n    match /site/{id} {\n      allow read: if true;\n      allow write: if isAdmin()\n                   && request.resource.data.keys().hasOnly(['fb','wa','email','partners','ts']);\n    }\n\n    // ---- Ballon d'Or ----\n    match /ballonCfg/{id}     { allow read, write: if isAdmin(); }\n    match /ballonEntries/{id} { allow read, write: if isAdmin(); }\n    match /ballonSnap/{id}    { allow read, write: if isAdmin(); }\n    match /ballonState/{id}   { allow read: if true; allow write: if isAdmin(); }\n    match /ballonReveal/{id}  { allow read: if true; allow write: if isAdmin(); }\n\n    // ---- Solo Cup: টুর্নামেন্ট ও ম্যাচ সবাই দেখতে পারবে, লেখে শুধু অ্যাডমিন ----\n    match /soloTours/{id}   { allow read: if true; allow write: if isAdmin(); }\n    match /soloMatches/{id} { allow read: if true; allow write: if isAdmin(); }\n\n    // ---- Solo Cup রেজিস্ট্রেশন: যে কেউ জমা দিতে পারবে, তথ্য (ইমেইল/WhatsApp/Facebook) শুধু অ্যাডমিন দেখবে ----\n    match /soloRegs/{id} {\n      allow create: if request.resource.data.keys().hasOnly(['tid','name','post','email','wa','fb','trx','status','ts'])\n                    && request.resource.data.status == 'pending'\n                    && request.resource.data.tid is string && request.resource.data.tid.size() <= 40\n                    && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40\n                    && request.resource.data.post is string && request.resource.data.post.size() >= 10 && request.resource.data.post.size() <= 300\n                    && request.resource.data.email is string && request.resource.data.email.size() <= 80 && request.resource.data.email.matches('.+@.+\\\\..+')\n                    && request.resource.data.wa is string && request.resource.data.wa.size() >= 10 && request.resource.data.wa.size() <= 20\n                    && request.resource.data.fb is string && request.resource.data.fb.size() >= 8 && request.resource.data.fb.size() <= 200\n                    && request.resource.data.trx is string && request.resource.data.trx.size() <= 30\n                    && request.resource.data.ts is number;\n      allow read, update, delete: if isAdmin();\n    }\n\n    // ---- Solo Cup স্কোর রিপোর্ট: যে কেউ জমা দিতে পারবে, দেখা/প্রয়োগ শুধু অ্যাডমিন ----\n    match /soloReports/{id} {\n      allow create: if request.resource.data.keys().hasOnly(['tid','mid','as','bs','pw','by','note','ts'])\n                    && request.resource.data.tid is string && request.resource.data.mid is string\n                    && request.resource.data['as'] is number && request.resource.data['bs'] is number\n                    && request.resource.data['as'] >= 0 && request.resource.data['as'] <= 99\n                    && request.resource.data['bs'] >= 0 && request.resource.data['bs'] <= 99\n                    && request.resource.data.note is string && request.resource.data.note.size() <= 200\n                    && request.resource.data.ts is number;\n      allow read, update, delete: if isAdmin();\n    }\n  }\n}";
+  var SC_RULES = "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n\n    function isAdmin() {\n      return request.auth != null\n        && (request.auth.token.email_verified == true\n            || request.auth.token.firebase.sign_in_provider == 'password')\n        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));\n    }\n\n    match /admins/{email} {\n      allow read: if request.auth != null && request.auth.token.email.lower() == email;\n      allow write: if false;\n    }\n\n    match /players/{id} {\n      allow read: if true;\n      allow write: if isAdmin() && request.resource.data.name.size() <= 40;\n      allow delete: if isAdmin();\n    }\n\n    match /adminCards/{id} {\n      allow read: if true;\n      allow write: if isAdmin() && request.resource.data.name.size() <= 40;\n      allow delete: if isAdmin();\n    }\n\n    match /months/{id} {\n      allow read: if true;\n      allow write: if isAdmin() && id.matches('^[0-9]{4}-[0-9]{2}$');\n    }\n\n    match /newSignings/{id} {\n      allow read: if true;\n      allow create, update: if isAdmin() && request.resource.data.photo.size() <= 950000;\n      allow delete: if isAdmin();\n    }\n\n    match /moments/{id} {\n      allow read: if true;\n      allow create: if request.resource.data.keys().hasOnly(['img','cap','ts','by','dev'])\n                    && request.resource.data.img.size() <= 900000;\n      allow update: if false;\n      allow delete: if isAdmin();\n    }\n\n    match /reacts/{id} {\n      allow read: if true;\n      allow create: if request.resource.data.ts == request.time;\n      allow update, delete: if false;\n    }\n    match /predictions/{id} {\n      allow read: if true;\n      allow create: if request.resource.data.ts == request.time;\n      allow update, delete: if false;\n    }\n    match /scores/{id} {\n      allow read: if true;\n      allow create: if request.resource.data.ts == request.time;\n      allow update, delete: if false;\n    }\n    match /votes/{id} {\n      allow read: if true;\n      allow write: if true;\n    }\n\n    // ---- Fantasy: সবাই দেখতে পারবে, প্রতি সপ্তাহে প্রতি ডিভাইসের একটি টিম ----\n    match /fantasy/{id} {\n      allow read: if true;\n      allow create, update: if request.resource.data.keys().hasOnly(['week','dev','name','picks','cap','prices','budget','savedAt'])\n                            && request.resource.data.name is string\n                            && request.resource.data.name.size() <= 24\n                            && request.resource.data.picks is list\n                            && request.resource.data.picks.size() == 5\n                            && id == request.resource.data.week + '_' + request.resource.data.dev;\n      allow delete: if false;\n    }\n\n    // ---- পুশ নোটিফিকেশন টোকেন: কেউ পড়তে পারবে না, শুধু সার্ভার পড়ে (এখন pid সহ) ----\n    match /pushTokens/{id} {\n      allow create, update: if request.resource.data.keys().hasOnly(['token','ts','pid'])\n                            && request.resource.data.token is string\n                            && request.resource.data.token.size() < 600\n                            && request.resource.data.ts is number\n                            && (!('pid' in request.resource.data)\n                                || (request.resource.data.pid is string && request.resource.data.pid.size() <= 60));\n      allow read, delete: if false;\n    }\n\n    // ---- নোটিফিকেশন তালিকা: সবাই পড়তে পারবে, লেখে শুধু সার্ভার ----\n    match /notifications/{id} {\n      allow read: if true;\n      allow write: if false;\n    }\n\n    // ---- সাইটের কন্টাক্ট ও পার্টনার (নতুন): সবাই পড়তে পারবে, লেখে শুধু অ্যাডমিন ----\n    match /site/{id} {\n      allow read: if true;\n      allow write: if isAdmin()\n                   && request.resource.data.keys().hasOnly(['fb','wa','email','partners','ts']);\n    }\n\n    // ---- Ballon d'Or ----\n    match /ballonCfg/{id}     { allow read, write: if isAdmin(); }\n    match /ballonEntries/{id} { allow read, write: if isAdmin(); }\n    match /ballonSnap/{id}    { allow read, write: if isAdmin(); }\n    match /ballonState/{id}   { allow read: if true; allow write: if isAdmin(); }\n    match /ballonReveal/{id}  { allow read: if true; allow write: if isAdmin(); }\n\n    // ---- Solo Cup: টুর্নামেন্ট ও ম্যাচ সবাই দেখতে পারবে, লেখে শুধু অ্যাডমিন ----\n    match /soloTours/{id}   { allow read: if true; allow write: if isAdmin(); }\n    match /soloMatches/{id} { allow read: if true; allow write: if isAdmin(); }\n\n    // ---- Solo Cup রেজিস্ট্রেশন: যে কেউ জমা দিতে পারবে, তথ্য (ইমেইল/WhatsApp/Facebook) শুধু অ্যাডমিন দেখবে ----\n    match /soloRegs/{id} {\n      allow create: if request.resource.data.keys().hasOnly(['tid','name','club','photo','post','wa','trx','status','ts'])\n                    && request.resource.data.status == 'pending'\n                    && request.resource.data.tid is string && request.resource.data.tid.size() <= 40\n                    && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 40\n                    && request.resource.data.club is string && request.resource.data.club.size() >= 2 && request.resource.data.club.size() <= 40\n                    && request.resource.data.photo is string && request.resource.data.photo.size() >= 100 && request.resource.data.photo.size() <= 90000\n                    && request.resource.data.post is string && request.resource.data.post.size() >= 10 && request.resource.data.post.size() <= 300\n                    && request.resource.data.wa is string && request.resource.data.wa.size() >= 10 && request.resource.data.wa.size() <= 20\n                    && request.resource.data.trx is string && request.resource.data.trx.size() <= 30\n                    && request.resource.data.ts is number;\n      allow read, update, delete: if isAdmin();\n    }\n\n    match /soloReports/{id} {\n      allow create: if request.resource.data.keys().hasOnly(['tid','mid','as','bs','pw','by','note','ts'])\n                    && request.resource.data.tid is string && request.resource.data.mid is string\n                    && request.resource.data['as'] is number && request.resource.data['bs'] is number\n                    && request.resource.data['as'] >= 0 && request.resource.data['as'] <= 99\n                    && request.resource.data['bs'] >= 0 && request.resource.data['bs'] <= 99\n                    && request.resource.data.note is string && request.resource.data.note.size() <= 200\n                    && request.resource.data.ts is number;\n      allow read, update, delete: if isAdmin();\n    }\n  }\n}";
   var SC_ST = { grp: 'গ্রুপ পর্ব', r32: 'রাউন্ড অব ৩২', r16: 'রাউন্ড অব ১৬', qf: 'কোয়ার্টার ফাইনাল', sf: 'সেমিফাইনাল', third: '৩য় স্থান', final: 'ফাইনাল' };
   var SC_KO = ['r32', 'r16', 'qf', 'sf', 'final'], SC_SIZE = { 32: 'r32', 16: 'r16', 8: 'qf', 4: 'sf', 2: 'final' };
   function scNorm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
@@ -5613,6 +5639,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
   /* ---- ui helpers ---- */
   function scAv(name, size) {
     var f = null; S.players.forEach(function (p) { if (scNorm(p.name) === scNorm(name)) f = p; });
+    if (!f) { var ct = scCur(); if (ct) (ct.parts || []).forEach(function (p) { if (p.ph && scNorm(p.n) === scNorm(name)) f = { name: p.n, photo: p.ph }; }); }
     return avatar(f || { name: name || '?' }, size || 34);
   }
   function scField(label, input, hint) { return h('label', { class: 'sc-f' }, h('span', null, label), input, hint ? h('small', null, hint) : null); }
@@ -5671,39 +5698,81 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     else if (t.status === 'reg') w.append(h('section', { class: 'home-panel' }, h('b', null, parts.length >= cap ? '✅ সব স্লট পূর্ণ' : '🔒 রেজিস্ট্রেশন বন্ধ'), h('p', { class: 'muted small' }, 'অ্যাডমিন ড্র করলে ফিক্সচার এখানে দেখা যাবে।')));
     var slots = h('section', { class: 'home-panel' }, h('h3', null, 'কনফার্মড প্লেয়ার (' + bn(parts.length) + '/' + bn(cap) + ')'), h('div', { class: 'sc-bar' }, h('i', { style: 'width:' + Math.min(100, parts.length / cap * 100) + '%' })));
     var grid = h('div', { class: 'sc-slots' });
-    for (var i = 0; i < cap; i++) { var p = parts[i]; grid.append(p ? h('div', { class: 'sc-slot on' }, h('em', null, bn(i + 1)), scAv(p.n, 30), h('b', null, p.n)) : h('div', { class: 'sc-slot' }, h('em', null, bn(i + 1)), h('b', null, 'খালি স্লট'))); }
+    for (var i = 0; i < cap; i++) { var p = parts[i]; grid.append(p ? h('div', { class: 'sc-slot on' }, h('em', null, bn(i + 1)), scAv(p.n, 30), h('b', null, p.n), p.club ? h('small', null, p.club) : null) : h('div', { class: 'sc-slot' }, h('em', null, bn(i + 1)), h('b', null, 'খালি স্লট'))); }
     slots.append(grid); w.append(slots);
     if (t.rules) w.append(h('details', { class: 'home-panel sc-rules' }, h('summary', null, '📜 নিয়মকানুন'), h('p', null, t.rules)));
     return w;
   }
+  function scPhoto(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader(); fr.onerror = rej;
+      fr.onload = function () { var im = new Image(); im.onerror = rej; im.onload = function () { var c = document.createElement('canvas'), n = 260; c.width = c.height = n; var x = c.getContext('2d'), s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2 - s * 0.06; x.fillStyle = '#111'; x.fillRect(0, 0, n, n); x.drawImage(im, sx, Math.max(0, sy), s, s, 0, 0, n, n); res(c.toDataURL('image/jpeg', 0.74)); }; im.src = fr.result; };
+      fr.readAsDataURL(file);
+    });
+  }
   function scRegForm(t) {
     var key = 'scReg:' + t.id, had = ''; try { had = localStorage.getItem(key) || ''; } catch (e) { }
-    var box = h('section', { class: 'home-panel sc-reg' }, h('h3', null, icoEl('pen', 20), 'রেজিস্ট্রেশন'), h('p', { class: 'muted small' }, 'নিচের সব তথ্য বাধ্যতামূলক। আপনার ইমেইল, WhatsApp ও Facebook শুধু অ্যাডমিন দেখতে পাবে — সাইটে প্রকাশ হবে না।'));
-    if (had) { box.append(h('div', { class: 'sc-ok' }, '✅ আপনার রেজিস্ট্রেশন জমা হয়েছে (' + had + ')। অ্যাডমিন যাচাই করে কনফার্ম করলে নাম তালিকায় উঠবে।'), h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { try { localStorage.removeItem(key); } catch (e) { } renderView(); } }, 'আরেকজনের জন্য জমা দিন')); return box; }
+    var box = h('section', { class: 'home-panel sc-reg' }, h('h3', null, icoEl('pen', 20), 'রেজিস্ট্রেশন'), h('p', { class: 'muted small' }, 'ধাপ ১: তথ্য ও ছবি দিয়ে ইনফো কার্ড বানান। ধাপ ২: কার্ডটি আমাদের Facebook গ্রুপে পোস্ট করুন। ধাপ ৩: পোস্টের লিংক নিচে দিয়ে রেজিস্ট্রেশন সম্পন্ন করুন। আপনার WhatsApp নম্বর শুধু অ্যাডমিন দেখবে।'));
+    if (had) { box.append(h('div', { class: 'sc-ok' }, '✅ আপনার রেজিস্ট্রেশন জমা হয়েছে (' + had + ')। অ্যাডমিন যাচাই করে কনফার্ম করলে নাম তালিকায় উঠবে।'), h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { try { localStorage.removeItem(key); } catch (e) { } SC.f = {}; renderView(); } }, 'আরেকজনের জন্য জমা দিন')); return box; }
     var agree = h('input', { type: 'checkbox' });
-    var f = { name: scInput('rn', { placeholder: 'পুরো নাম', maxlength: 40, autocomplete: 'name' }), post: scInput('rg', { type: 'url', placeholder: 'https://facebook.com/groups/…/posts/…', maxlength: 300, inputmode: 'url' }),
-      email: scInput('re', { type: 'email', placeholder: 'name@gmail.com', maxlength: 80, inputmode: 'email', autocomplete: 'email' }), wa: scInput('rw', { type: 'tel', placeholder: '01XXXXXXXXX', maxlength: 20, inputmode: 'tel' }),
-      fb: scInput('rf', { type: 'url', placeholder: 'https://facebook.com/আপনার-প্রোফাইল', maxlength: 200, inputmode: 'url' }), trx: scInput('rt', { placeholder: '(যেমন) 9AB3XYZ12', maxlength: 30 }) };
-    box.append(scField('নাম *', f.name), scField('ইমেইল *', f.email), scField('WhatsApp নম্বর *', f.wa, 'কনফার্মেশন ও ম্যাচের আপডেট এখানে আসবে'), scField('Facebook প্রোফাইল লিংক *', f.fb, 'প্রোফাইলে গিয়ে লিংক কপি করুন'));
-    box.append(scField('গ্রুপে করা পোস্টের লিংক *', f.post, 'পোস্ট করার পর “Copy link” দিয়ে লিংক এখানে দিন'));
+    var f = { name: scInput('rn', { placeholder: 'পুরো নাম', maxlength: 40, autocomplete: 'name' }), club: scInput('rc', { placeholder: 'আপনার ক্লাবের নাম (না থাকলে “Independent”)', maxlength: 40 }),
+      wa: scInput('rw', { type: 'tel', placeholder: '01XXXXXXXXX', maxlength: 20, inputmode: 'tel' }), trx: scInput('rt', { placeholder: '(যেমন) 9AB3XYZ12', maxlength: 30 }),
+      post: scInput('rg', { type: 'url', placeholder: 'https://facebook.com/groups/…/posts/…', maxlength: 300, inputmode: 'url' }) };
+    var prev = h('div', { class: 'sc-ph' + (SC.f.photo ? ' has' : '') }, SC.f.photo ? h('img', { src: SC.f.photo, alt: '' }) : h('span', null, '📷')), fin = h('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: async function (ev) {
+      var fl = ev.target.files && ev.target.files[0]; if (!fl) return;
+      try { SC.f.photo = await scPhoto(fl); prev.className = 'sc-ph has'; prev.replaceChildren(h('img', { src: SC.f.photo, alt: '' })); } catch (e) { toast('ছবিটি পড়া যায়নি, অন্য ছবি দিন।'); }
+    } });
+    box.append(scField('নাম *', f.name), scField('ক্লাবের নাম *', f.club), h('div', { class: 'sc-f' }, h('span', null, 'আপনার ছবি *'), h('div', { class: 'sc-phr' }, prev, h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { fin.click(); } }, SC.f.photo ? 'ছবি বদলান' : 'ছবি বাছুন'), fin), h('small', null, 'পরিষ্কার মুখের ছবি দিন — কার্ডে ও ড্র-তে এটাই দেখাবে')),
+      scField('WhatsApp নম্বর *', f.wa, 'কনফার্মেশন ও ম্যাচের আপডেট এখানে আসবে'));
     if (+t.fee) box.append(scField('পেমেন্ট TrxID *', f.trx, 'এন্ট্রি ফি ৳' + bn(+t.fee) + ' পাঠিয়ে TrxID দিন' + (SC_PAY ? ' · ' + SC_PAY : '')));
+    var read = function () { return { name: f.name.value.trim(), club: f.club.value.trim(), photo: SC.f.photo || '', wa: f.wa.value.replace(/[\s-]/g, ''), trx: f.trx.value.trim(), post: f.post.value.trim() }; };
+    box.append(h('button', { type: 'button', class: 'btn block sc-cardbtn', onclick: function () {
+      var v = read(), err = scValidate(v, +t.fee > 0, false); if (err) { toast(err); return; }
+      startSpecial('soloreg', { solo2: { name: v.name, club: v.club, photo: v.photo, tname: t.name, season: t.season || '', fee: +t.fee || 0, code: scCode(v.name + v.wa), date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() } }, 'REGISTRATION', 'solo-reg');
+    } }, '🪪 ইনফো কার্ড বানান'),
+      h('div', { class: 'sc-sep' }, h('span', null, 'কার্ড Facebook গ্রুপে পোস্ট করার পর')), scField('গ্রুপে করা পোস্টের লিংক *', f.post, 'পোস্টের “Copy link” দিয়ে লিংক এখানে দিন'));
     box.append(h('label', { class: 'sc-agree' }, agree, h('span', null, 'আমি নিয়মকানুন মেনে চলব এবং আমার তথ্য সঠিক।')));
     var go = h('button', { type: 'button', class: 'btn block', onclick: async function () {
-      var v = { name: f.name.value.trim(), post: f.post.value.trim(), email: f.email.value.trim(), wa: f.wa.value.replace(/[\s-]/g, ''), fb: f.fb.value.trim(), trx: f.trx.value.trim() };
-      var err = scValidate(v, +t.fee > 0); if (err) { toast(err); return; } if (!agree.checked) { toast('নিয়মকানুনে সম্মতি দিন'); return; }
+      var v = read(), err = scValidate(v, +t.fee > 0, true); if (err) { toast(err); return; } if (!agree.checked) { toast('নিয়মকানুনে সম্মতি দিন'); return; }
       go.disabled = true; go.textContent = 'জমা হচ্ছে…';
-      try { await S.db.collection('soloRegs').add({ tid: t.id, name: v.name, post: v.post, email: v.email, wa: v.wa, fb: v.fb, trx: v.trx, status: 'pending', ts: Date.now() }); try { localStorage.setItem(key, v.name); } catch (e) { } SC.f = {}; haptic(25); toast('রেজিস্ট্রেশন জমা হয়েছে ✅'); renderView(); }
-      catch (e) { go.disabled = false; go.textContent = 'রেজিস্ট্রেশন জমা দিন'; console.error(e); toast('জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন।'); }
-    } }, 'রেজিস্ট্রেশন জমা দিন');
+      try { await S.db.collection('soloRegs').add({ tid: t.id, name: v.name, club: v.club, photo: v.photo, post: v.post, wa: v.wa, trx: v.trx, status: 'pending', ts: Date.now() }); try { localStorage.setItem(key, v.name); } catch (e) { } SC.f = {}; haptic(25); toast('রেজিস্ট্রেশন জমা হয়েছে ✅'); renderView(); }
+      catch (e) { go.disabled = false; go.textContent = 'রেজিস্ট্রেশন সম্পন্ন করুন'; console.error(e); toast('জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন।'); }
+    } }, 'রেজিস্ট্রেশন সম্পন্ন করুন');
     box.append(go); return box;
   }
   var SC_PAY = '';
-  function scValidate(v, needTrx) {
-    if (v.name.length < 2) return 'নাম লিখুন'; if (!/^(https?:\/\/)?([a-z0-9-]+\.)?(facebook\.com|fb\.com|fb\.watch)\/\S+/i.test(v.post)) return 'গ্রুপ পোস্টের সঠিক Facebook লিংক দিন';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) return 'সঠিক ইমেইল দিন';
+  function scThumb(src) { return new Promise(function (res) { if (!src) return res(''); var im = new Image(); im.onerror = function () { res(''); }; im.onload = function () { var c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(im, 0, 0, 96, 96); res(c.toDataURL('image/jpeg', 0.7)); }; im.src = src; }); }
+  function scCode(str) { var x = 0; for (var i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) >>> 0; return 'SC-' + (x % 90000 + 10000); }
+  function scValidate(v, needTrx, needPost) {
+    if (v.name.length < 2) return 'নাম লিখুন'; if (v.club.length < 2) return 'ক্লাবের নাম লিখুন'; if (!v.photo) return 'আপনার ছবি দিন';
     if (!/^\+?\d{10,15}$/.test(v.wa)) return 'সঠিক WhatsApp নম্বর দিন (যেমন 01712345678)';
-    if (!/^(https?:\/\/)?([a-z0-9-]+\.)?(facebook\.com|fb\.com|fb\.me|m\.me)\/\S+/i.test(v.fb)) return 'সঠিক Facebook প্রোফাইল লিংক দিন';
-    if (needTrx && !v.trx) return 'পেমেন্টের TrxID দিন'; return '';
+    if (needTrx && !v.trx) return 'পেমেন্টের TrxID দিন';
+    if (needPost && !/^(https?:\/\/)?([a-z0-9-]+\.)?(facebook\.com|fb\.com|fb\.watch)\/\S+/i.test(v.post)) return 'আগে ইনফো কার্ড গ্রুপে পোস্ট করুন, তারপর সেই পোস্টের Facebook লিংক দিন';
+    return '';
+  }
+  async function drawSoloReg(card, W, H) {
+    var F = card.solo2, G = '#E7C26A', NUM = '"Barlow Condensed","Arial Narrow",sans-serif', BN = '"Anek Bangla","Hind Siliguri",system-ui,sans-serif', k = H / 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), im = null, logo = null;
+    if (F.photo) { try { im = await loadImg(F.photo); } catch (e) { } } try { logo = await loadImg(LOGO); } catch (e) { }
+    var LS = function (v) { if ('letterSpacing' in x) x.letterSpacing = v + 'px'; };
+    var bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1d1608'); bg.addColorStop(0.5, '#0a0d12'); bg.addColorStop(1, '#040506'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.save(); x.translate(W / 2, 560 * k); for (var i = 0; i < 24; i++) { x.rotate(Math.PI * 2 / 24); x.fillStyle = 'rgba(231,194,106,' + (i % 2 ? 0.04 : 0.1) + ')'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-28, -1500); x.lineTo(28, -1500); x.fill(); } x.restore();
+    var lg = x.createLinearGradient(0, 0, W, H); lg.addColorStop(0, '#FFE9A8'); lg.addColorStop(0.5, '#9a7420'); lg.addColorStop(1, '#FFE9A8'); x.strokeStyle = lg; x.lineWidth = 5; rr(x, 34, 34, W - 68, H - 68, 28); x.stroke();
+    if (logo) x.drawImage(logo, 72, 72, 96, 96);
+    x.textAlign = 'left'; x.fillStyle = G; x.font = '800 34px ' + NUM; LS(8); x.fillText('SYLHET NET BREAKERS', 188, 112); x.fillStyle = 'rgba(255,255,255,.65)'; x.font = '600 24px ' + NUM; LS(6); x.fillText('SOLO CUP' + (F.season ? ' · ' + F.season : ''), 188, 150);
+    x.textAlign = 'right'; x.fillStyle = G; x.font = '700 26px ' + NUM; LS(4); x.fillText(F.code, W - 76, 112); LS(0);
+    x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 62px ' + NUM; LS(10); x.fillText('PLAYER REGISTRATION', W / 2, 250 * k + 20); LS(0);
+    var R = 170, cy = 510 * k; x.save(); x.beginPath(); x.arc(W / 2, cy, R, 0, 7); x.clip(); if (im) pCover(x, im, W / 2 - R, cy - R, R * 2, R * 2, 0.1); else { x.fillStyle = '#2a2210'; x.fillRect(W / 2 - R, cy - R, R * 2, R * 2); } x.restore();
+    x.lineWidth = 10; x.strokeStyle = lg; x.beginPath(); x.arc(W / 2, cy, R + 4, 0, 7); x.stroke();
+    x.fillStyle = '#fff'; fitFont(x, F.name, 900, 96, '800 ', BN); x.fillText(F.name, W / 2, cy + R + 96);
+    var pillTxt = F.club.toUpperCase(); x.font = '700 38px ' + NUM; LS(6); var pw = Math.min(W - 160, x.measureText(pillTxt).width + 90), py = cy + R + 128;
+    var pg = x.createLinearGradient(W / 2 - pw / 2, 0, W / 2 + pw / 2, 0); pg.addColorStop(0, '#F6DD8E'); pg.addColorStop(1, '#B88A2A'); x.fillStyle = pg; rr(x, W / 2 - pw / 2, py, pw, 72, 36); x.fill();
+    x.fillStyle = '#241a05'; x.fillText(pillTxt, W / 2, py + 50, pw - 40); LS(0);
+    var rows = [['TOURNAMENT', F.tname], ['ENTRY FEE', F.fee ? 'BDT ' + F.fee : 'FREE'], ['DATE', F.date]], ry = py + 104;
+    rows.forEach(function (r) { x.fillStyle = 'rgba(255,255,255,.05)'; rr(x, 90, ry, W - 180, 66, 16); x.fill(); x.textAlign = 'left'; x.fillStyle = G; x.font = '700 24px ' + NUM; LS(5); x.fillText(r[0], 120, ry + 45); x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '700 30px ' + NUM; LS(2); x.fillText(String(r[1]).toUpperCase(), W - 120, ry + 46, W - 480); ry += 80; LS(0); });
+    x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '600 28px ' + BN; x.fillText('এই কার্ডটি আমাদের Facebook গ্রুপে পোস্ট করে রেজিস্ট্রেশন সম্পন্ন করুন', W / 2, H - 112);
+    x.fillStyle = G; x.globalAlpha = .85; x.font = '600 22px ' + NUM; LS(4); x.fillText('SNB-PLAYERS-PERFORMANCE-TRACKING.PAGES.DEV', W / 2, H - 66); LS(0); x.globalAlpha = 1;
+    return new Promise(function (res) { cv.toBlob(res, 'image/png'); });
   }
   function scGroups(t) {
     var w = h('div', { class: 'sc-gg' });
@@ -5788,7 +5857,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     var flow = h('section', { class: 'home-panel sc-adm' }, h('h3', null, icoEl('bolt', 20), 'ধাপ নিয়ন্ত্রণ'));
     if (t.status === 'reg') {
       flow.append(h('p', { class: 'muted small' }, 'কনফার্মড ' + bn(parts.length) + ' জন। ' + (parts.length < 4 ? 'ড্র করতে কমপক্ষে ৪ জন লাগবে।' : 'রেজিস্ট্রেশন বন্ধ করে ড্র-তে যান।')));
-      flow.append(h('button', { class: 'btn block', disabled: parts.length < 4, onclick: function () { if (t.fmt === 'grp') SC.draw = scGroupDraw(t); else SC.draw = { ko: scKoSeeds(t, true) }; S.db.collection('soloTours').doc(t.id).set({ status: 'draw' }, { merge: true }).catch(writeFail); } }, '🎲 রেজিস্ট্রেশন বন্ধ করে ড্র করুন'));
+      flow.append(h('button', { class: 'btn block', disabled: parts.length < 4, onclick: function () { if (t.fmt === 'grp') SC.draw = scGroupDraw(t); else SC.draw = { ko: scKoSeeds(t, true) }; SC.auto = 1; S.db.collection('soloTours').doc(t.id).set({ status: 'draw' }, { merge: true }).catch(writeFail); } }, '🎲 রেজিস্ট্রেশন বন্ধ করে ড্র করুন'));
     } else if (t.status === 'draw') {
       if (!SC.draw) SC.draw = t.fmt === 'grp' ? scGroupDraw(t) : { ko: scKoSeeds(t, true) };
       var pv = h('div', { class: 'sc-pv' });
@@ -5798,7 +5867,8 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       } else {
         var o = scKoDocs(t, SC.draw.ko, 0); o.forEach(function (x) { pv.append(h('div', { class: 'sc-pvg' }, h('b', null, 'ম্যাচ ' + bn(x.d.idx)), h('span', { class: 'cp' }, scNm(t, x.d.a)), h('span', null, 'vs'), h('span', { class: 'cp' }, x.d.b ? scNm(t, x.d.b) : 'BYE'))); });
       }
-      flow.append(pv, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: function () { SC.draw = t.fmt === 'grp' ? scGroupDraw(t) : { ko: scKoSeeds(t, false) }; renderView(); } }, '🎲 আবার ড্র'),
+      if (SC.auto) { SC.auto = 0; var dd = SC.draw; setTimeout(function () { scDrawShow(t, dd); }, 120); }
+      flow.append(h('button', { class: 'btn block sc-live', onclick: function () { scDrawShow(t, SC.draw); } }, '🎬 লাইভ ড্র শো দেখান'), pv, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: function () { SC.draw = t.fmt === 'grp' ? scGroupDraw(t) : { ko: scKoSeeds(t, false) }; SC.auto = 1; renderView(); } }, '🎲 আবার ড্র'),
         h('button', { class: 'btn', onclick: async function () { await scConfirmDraw(t); } }, '✅ নিশ্চিত করুন')));
     } else if (t.status === 'group') {
       var gm = ms.filter(function (m) { return m.stage === 'grp'; }), dn = gm.filter(scDone).length;
@@ -5826,17 +5896,17 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     var shown = regs.filter(function (r) { return r.status === SC.rf; });
     if (!shown.length) rsec.append(h('p', { class: 'muted small' }, 'কিছু নেই।'));
     shown.forEach(function (r) {
-      var dup = regs.filter(function (x) { return x.id !== r.id && (scNorm(x.email) === scNorm(r.email) || x.wa === r.wa || (r.post && scNorm(x.post) === scNorm(r.post))); }).length;
+      var dup = regs.filter(function (x) { return x.id !== r.id && ((r.email && scNorm(x.email) === scNorm(r.email)) || x.wa === r.wa || (r.post && scNorm(x.post) === scNorm(r.post))); }).length;
       var num = String(r.wa || '').replace(/\D/g, ''); if (/^01\d{9}$/.test(num)) num = '88' + num;
-      var card = h('div', { class: 'sc-rc' }, h('div', { class: 'sc-rh' }, h('b', null, r.name), h('small', null, r.trx ? 'Trx: ' + r.trx : ''), dup ? h('span', { class: 'sc-dup' }, '⚠️ ডুপ্লিকেট?') : null),
-        h('div', { class: 'sc-links' }, h('a', { href: 'mailto:' + r.email }, '✉️ ' + r.email), h('a', { href: 'https://wa.me/' + num, target: '_blank', rel: 'noopener noreferrer' }, '💬 ' + r.wa), h('a', { href: /^https?:/i.test(r.fb) ? r.fb : 'https://' + r.fb, target: '_blank', rel: 'noopener noreferrer' }, '🔗 Facebook'), r.post ? h('a', { href: /^https?:/i.test(r.post) ? r.post : 'https://' + r.post, target: '_blank', rel: 'noopener noreferrer' }, '📌 গ্রুপ পোস্ট') : null));
+      var card = h('div', { class: 'sc-rc' }, h('div', { class: 'sc-rh' }, r.photo ? h('img', { class: 'sc-rimg', src: r.photo, alt: '' }) : null, h('b', null, r.name), r.club ? h('span', { class: 'cp' }, r.club) : null, h('small', null, r.trx ? 'Trx: ' + r.trx : ''), dup ? h('span', { class: 'sc-dup' }, '⚠️ ডুপ্লিকেট?') : null),
+        h('div', { class: 'sc-links' }, r.email ? h('a', { href: 'mailto:' + r.email }, '✉️ ' + r.email) : null, h('a', { href: 'https://wa.me/' + num, target: '_blank', rel: 'noopener noreferrer' }, '💬 ' + r.wa), r.fb ? h('a', { href: /^https?:/i.test(r.fb) ? r.fb : 'https://' + r.fb, target: '_blank', rel: 'noopener noreferrer' }, '🔗 Facebook') : null, r.post ? h('a', { href: /^https?:/i.test(r.post) ? r.post : 'https://' + r.post, target: '_blank', rel: 'noopener noreferrer' }, '📌 গ্রুপ পোস্ট') : null));
       var bt = h('div', { class: 'row' });
       if (r.status !== 'confirmed') bt.append(h('button', { class: 'btn sm', onclick: function () { scConfirmReg(t, r); } }, '✓ কনফার্ম'));
       if (r.status === 'pending') bt.append(h('button', { class: 'btn ghost sm', onclick: function () { S.db.collection('soloRegs').doc(r.id).set({ status: 'rejected' }, { merge: true }).catch(writeFail); } }, 'বাতিল'));
       bt.append(h('button', { class: 'btn ghost sm', onclick: function () { if (confirm(r.name + ' মুছবেন?')) S.db.collection('soloRegs').doc(r.id).delete().catch(writeFail); } }, '🗑'));
       card.append(bt); rsec.append(card);
     });
-    if (regs.length) rsec.append(h('button', { class: 'btn ghost sm', style: 'margin-top:10px', onclick: function () { var rows = [['নাম', 'গ্রুপ পোস্ট', 'ইমেইল', 'WhatsApp', 'Facebook', 'TrxID', 'স্ট্যাটাস']].concat(regs.map(function (r) { return [r.name, r.post || '', r.email, r.wa, r.fb, r.trx || '', r.status]; })); var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'); try { navigator.clipboard.writeText(csv); toast('CSV কপি হয়েছে — Sheets-এ পেস্ট করুন'); } catch (e) { toast('কপি হয়নি'); } } }, '📋 সব তথ্য CSV কপি'));
+    if (regs.length) rsec.append(h('button', { class: 'btn ghost sm', style: 'margin-top:10px', onclick: function () { var rows = [['নাম', 'ক্লাব', 'গ্রুপ পোস্ট', 'WhatsApp', 'TrxID', 'স্ট্যাটাস']].concat(regs.map(function (r) { return [r.name, r.club || '', r.post || '', r.wa, r.trx || '', r.status]; })); var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'); try { navigator.clipboard.writeText(csv); toast('CSV কপি হয়েছে — Sheets-এ পেস্ট করুন'); } catch (e) { toast('কপি হয়নি'); } } }, '📋 সব তথ্য CSV কপি'));
     w.append(rsec);
     /* manual add */
     if (t.status === 'reg') {
@@ -5859,12 +5929,58 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     if (!SC.tours.length || true) w.append(scCreate());
     return w;
   }
+  /* ---- premium draw show ---- */
+  function scSfx(n) { try { if (window.snbPlay) window.snbPlay(n); } catch (e) { } }
+  function scSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function scDrawShow(t, d) {
+    var old = document.getElementById('scDr'); if (old) old.remove();
+    var skip = false, closed = false, grp = t.fmt === 'grp';
+    var ov = h('div', { id: 'scDr', class: 'sc-dr', role: 'dialog', 'aria-label': 'লাইভ ড্র' });
+    var title = h('div', { class: 'sc-dr-t' }, h('small', null, 'SNB SOLO CUP' + (t.season ? ' · ' + t.season : '')), h('b', null, grp ? 'গ্রুপ ড্র' : 'নকআউট ড্র')), pot = h('div', { class: 'sc-dr-pot' }, 'প্রস্তুত…');
+    var reel = h('div', { class: 'sc-reel' }), reelAv = h('span', { class: 'sc-reel-av' }), reelNm = h('b', null, '—'); reel.append(reelAv, reelNm);
+    var board = h('div', { class: 'sc-dr-board' }), btns = h('div', { class: 'sc-dr-btns' });
+    var skipB = h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { skip = true; } }, 'স্কিপ ⏭'), closeB = h('button', { type: 'button', class: 'sc-dr-x', 'aria-label': 'বন্ধ', onclick: function () { closed = true; skip = true; ov.remove(); document.body.classList.remove('sc-lock'); } }, '✕');
+    btns.append(skipB); ov.append(closeB, title, pot, reel, board, btns); document.body.append(ov); document.body.classList.add('sc-lock');
+    var slotOf = {};
+    if (grp) { Object.keys(d.groups).forEach(function (g) { var c = h('div', { class: 'sc-dg' }, h('div', { class: 'sc-dg-h' }, h('i', null, g), 'গ্রুপ ' + g)); var n = d.groups[g].length; for (var i = 0; i < n; i++) { var s = h('div', { class: 'sc-dg-s' }, '?'); c.append(s); (slotOf[g] = slotOf[g] || []).push(s); } board.append(c); }); }
+    else { var docs = scKoDocs(t, d.ko, 0); docs.forEach(function (x) { var c = h('div', { class: 'sc-dm' }, h('em', null, 'ম্যাচ ' + bn(x.d.idx)), h('span', null, '?'), h('i', null, 'VS'), h('span', null, '?')); board.append(c); slotOf[x.d.idx] = c; }); }
+    scSfx('welcome'); await scSleep(900);
+    async function spin(cands, final) {
+      var names = cands.map(function (id) { return scNm(t, id); }), fin = scNm(t, final);
+      if (!skip) { var wait = 55, n = 0, steps = 16 + Math.floor(Math.random() * 6); while (n < steps && !skip && !closed) { var nm = names[Math.floor(Math.random() * names.length)]; reelNm.textContent = nm; reel.classList.remove('lock'); n++; wait += 9; scSfx('tap'); await scSleep(wait); } }
+      reelNm.textContent = fin; reelAv.replaceChildren(scAv(fin, 56)); reel.classList.add('lock'); scSfx('confirm'); haptic(15);
+      if (!skip) await scSleep(520);
+    }
+    if (grp) {
+      var seq = []; d.pots.forEach(function (potIds, pi) { potIds.forEach(function (id) { var g = ''; Object.keys(d.groups).forEach(function (k) { if (d.groups[k].indexOf(id) >= 0) g = k; }); seq.push({ id: id, g: g, pot: pi + 1, pool: potIds }); }); });
+      var fillIdx = {}, lastPot = 0;
+      for (var q = 0; q < seq.length && !closed; q++) {
+        var it = seq[q]; if (it.pot !== lastPot) { lastPot = it.pot; pot.textContent = 'পট ' + bn(it.pot) + (it.pot === 1 ? ' · সবচেয়ে শক্তিশালী' : ''); if (!skip) await scSleep(450); }
+        await spin(it.pool, it.id);
+        var k = fillIdx[it.g] || 0; fillIdx[it.g] = k + 1; var slot = slotOf[it.g][k]; if (slot) { slot.textContent = ''; slot.append(scAv(scNm(t, it.id), 22), h('b', null, scNm(t, it.id))); slot.classList.add('on', 'pop'); }
+        var card = slot && slot.parentNode; if (card) { card.classList.add('hit'); setTimeout(function (c) { c.classList.remove('hit'); }.bind(null, card), 500); }
+      }
+    } else {
+      var docs2 = scKoDocs(t, d.ko, 0), pool = d.ko.slice();
+      for (var m = 0; m < docs2.length && !closed; m++) {
+        var x2 = docs2[m], c2 = slotOf[x2.d.idx], sp = c2.querySelectorAll('span');
+        pot.textContent = 'ম্যাচ ' + bn(x2.d.idx) + ' · প্রতিপক্ষ নির্ধারণ';
+        await spin(pool, x2.d.a); sp[0].textContent = scNm(t, x2.d.a); sp[0].classList.add('on', 'pop');
+        if (x2.d.b) { await spin(pool, x2.d.b); sp[1].textContent = scNm(t, x2.d.b); } else { sp[1].textContent = 'BYE'; }
+        sp[1].classList.add('on', 'pop'); c2.classList.add('hit');
+      }
+    }
+    if (closed) return;
+    reel.classList.add('done'); reelNm.textContent = 'ড্র সম্পূর্ণ!'; reelAv.replaceChildren(); pot.textContent = 'সবকিছু প্রস্তুত'; scSfx('toast'); haptic(30);
+    btns.replaceChildren(h('button', { type: 'button', class: 'btn ghost', onclick: function () { ov.remove(); document.body.classList.remove('sc-lock'); SC.draw = grp ? scGroupDraw(t) : { ko: scKoSeeds(t, false) }; setTimeout(function () { scDrawShow(t, SC.draw); }, 60); } }, '🎲 আবার ড্র'),
+      h('button', { type: 'button', class: 'btn', onclick: async function () { ov.remove(); document.body.classList.remove('sc-lock'); await scConfirmDraw(t); } }, '✅ নিশ্চিত করুন'));
+  }
   async function scConfirmReg(t, r) {
     var parts = t.parts || [], cap = +t.cap || 16;
     if (parts.some(function (p) { return p.rid === r.id; })) { await S.db.collection('soloRegs').doc(r.id).set({ status: 'confirmed' }, { merge: true }); return; }
     if (parts.length >= cap) { toast('সব স্লট পূর্ণ'); return; } if (t.status !== 'reg') { toast('রেজিস্ট্রেশন পর্ব শেষ'); return; }
-    var nm = r.name, base = nm, k = 2; while (parts.some(function (p) { return scNorm(p.n) === scNorm(nm); })) nm = base + ' ' + k++;
-    try { var b = S.db.batch(); b.set(S.db.collection('soloTours').doc(t.id), { parts: parts.concat([{ id: scId(), n: nm, rid: r.id }]) }, { merge: true }); b.set(S.db.collection('soloRegs').doc(r.id), { status: 'confirmed' }, { merge: true }); await b.commit(); haptic(15); toast(nm + ' কনফার্ম ✅'); } catch (e) { writeFail(e); }
+    var thumb = await scThumb(r.photo), nm = r.name, base = nm, k = 2; while (parts.some(function (p) { return scNorm(p.n) === scNorm(nm); })) nm = base + ' ' + k++;
+    try { var b = S.db.batch(); b.set(S.db.collection('soloTours').doc(t.id), { parts: parts.concat([{ id: scId(), n: nm, rid: r.id, club: r.club || '', ph: thumb }]) }, { merge: true }); b.set(S.db.collection('soloRegs').doc(r.id), { status: 'confirmed' }, { merge: true }); await b.commit(); haptic(15); toast(nm + ' কনফার্ম ✅'); } catch (e) { writeFail(e); }
   }
   async function scConfirmDraw(t) {
     var d = SC.draw, now = Date.now(), b = S.db.batch(), n = 0;
