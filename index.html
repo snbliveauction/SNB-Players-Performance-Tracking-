@@ -1173,6 +1173,15 @@ body.sc-lock { overflow:hidden; }
 .sc-cardbtn { background:linear-gradient(135deg,#F6DD8E,#E7C26A 55%,#B88A2A); margin:6px 0 4px; padding:15px !important; font-size:16px; }
 .sc-sep { display:flex; align-items:center; gap:10px; margin:16px 0 12px; color:var(--muted,#8a97a6); font-size:12.5px; } .sc-sep::before, .sc-sep::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(231,194,106,.4),transparent); }
 .sc-slot small { display:block; font-size:10.5px; color:var(--muted,#8a97a6); font-weight:400; }
+
+/* overview search + duplicate flag */
+.sc-search { position:relative; margin:4px 0 8px; } .sc-search-in { width:100%; padding:12px 40px 12px 14px !important; border-radius:14px !important; border:1px solid rgba(231,194,106,.35) !important; background:rgba(255,255,255,.04) !important; font-size:15px; }
+.sc-search-in:focus { outline:none; border-color:#E7C26A !important; box-shadow:0 0 0 3px rgba(231,194,106,.18); }
+.sc-search-x { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:32px; height:32px; border-radius:50%; border:0; background:rgba(255,255,255,.1); color:inherit; cursor:pointer; }
+.sc-search-cnt { margin:0 2px 8px; min-height:0; } .sc-search-cnt:empty { display:none; } .sc-search-none { text-align:center; color:var(--muted,#8a97a6); font-size:13px; padding:14px 6px; }
+.sc-slot.dup { border-color:rgba(255,120,110,.7) !important; background:linear-gradient(160deg,rgba(255,120,110,.2),rgba(255,120,110,.04)) !important; flex-wrap:wrap; }
+.sc-dupi { flex-basis:100%; font-size:11px; color:#ffb4ac; font-weight:600; }
+.sc-dupbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between; margin:0 0 10px; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,120,110,.5); background:rgba(255,120,110,.1); color:#ffb4ac; font-size:13px; }
 </style>
 
 <style>
@@ -5905,9 +5914,51 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (scRegOpen(t)) w.append(scRegForm(t));
     else if (t.status === 'reg') w.append(h('section', { class: 'home-panel' }, h('b', null, parts.length >= cap ? '✅ সব স্লট পূর্ণ' : '🔒 রেজিস্ট্রেশন বন্ধ'), h('p', { class: 'muted small' }, 'অ্যাডমিন ড্র করলে ফিক্সচার এখানে দেখা যাবে।')));
     var slots = h('section', { class: 'home-panel' }, h('h3', null, 'কনফার্মড প্লেয়ার (' + bn(parts.length) + '/' + bn(cap) + ')'), h('div', { class: 'sc-bar' }, h('i', { style: 'width:' + Math.min(100, parts.length / cap * 100) + '%' })));
-    var grid = h('div', { class: 'sc-slots' });
-    var showN = cap > 24 ? parts.length : cap, lim = (cap > 24 && parts.length > 16 && !SC.showAll) ? 16 : showN; for (var i = 0; i < lim; i++) { var p = parts[i]; grid.append(p ? h('div', { class: 'sc-slot on' }, h('em', null, bn(i + 1)), scAv(p.n, 30), h('b', null, p.n), p.club ? h('small', null, p.club) : null) : h('div', { class: 'sc-slot' }, h('em', null, bn(i + 1)), h('b', null, 'খালি স্লট'))); }
-    slots.append(grid); if (cap > 24 && parts.length > 16) slots.append(h('button', { type: 'button', class: 'btn ghost sm block', style: 'margin-top:12px', onclick: function () { SC.showAll = !SC.showAll; renderView(); } }, SC.showAll ? '▴ কম দেখান' : '▾ সবাইকে দেখুন (' + bn(parts.length) + ' জন)')); if (cap > 24 && parts.length < cap) slots.append(h('p', { class: 'muted small', style: 'margin-top:10px;text-align:center' }, '＋ আরও ' + bn(cap - parts.length) + 'টি স্লট খালি আছে'));
+    /* search + duplicate detection */
+    var regById = {}; SC.regs.forEach(function (r) { regById[r.id] = r; });
+    var baseNm = function (n) { return scNorm(n).replace(/\s+\d+$/, ''); };
+    var dupOf = function (p, i) {
+      var rp = regById[p.rid] || {}, why = [];
+      parts.forEach(function (o, j) {
+        if (j === i) return; var ro = regById[o.rid] || {};
+        if (baseNm(o.n) === baseNm(p.n)) why.push('একই নাম');
+        else if (scNorm(o.n).replace(/\s+/g, '') === scNorm(p.n).replace(/\s+/g, '')) why.push('একই নাম');
+        if (rp.uid && ro.uid && scNorm(rp.uid) === scNorm(ro.uid)) why.push('একই User ID');
+        if (rp.post && ro.post && scNorm(rp.post) === scNorm(ro.post)) why.push('একই পোস্ট লিংক');
+      });
+      return why.filter(function (x, k, a) { return a.indexOf(x) === k; });
+    };
+    var dups = parts.map(dupOf), dupN = dups.filter(function (d) { return d.length; }).length;
+    var q = h('input', { type: 'search', class: 'sc-search-in', placeholder: '🔍 নিজের নাম বা ক্লাব দিয়ে খুঁজুন…', 'aria-label': 'প্লেয়ার খুঁজুন', autocomplete: 'off', enterkeyhint: 'search', value: SC.q || '' });
+    var cnt = h('div', { class: 'sc-search-cnt muted small' }), none = h('p', { class: 'sc-search-none', style: 'display:none' }, 'এই নামে কোনো কনফার্মড প্লেয়ার পাওয়া যায়নি। নাম বা বানান আবার চেক করুন।');
+    var clr = h('button', { type: 'button', class: 'sc-search-x', 'aria-label': 'মুছুন', style: 'display:none', onclick: function () { q.value = ''; SC.q = ''; apply(); q.focus(); } }, '✕');
+    slots.append(h('div', { class: 'sc-search' }, q, clr), cnt);
+    if (S.canWrite && dupN) slots.append(h('div', { class: 'sc-dupbar' }, '⚠️ অ্যাডমিন নোটিশ: ' + bn(dupN) + ' জন প্লেয়ারের তথ্য অন্য কারও সাথে মিলে গেছে — নিচে ⚠️ চিহ্নিত স্লট দেখুন।', h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { SC.dupOnly = !SC.dupOnly; apply(); } }, SC.dupOnly ? 'সবাইকে দেখান' : 'শুধু ডুপ্লিকেট দেখান')));
+    var grid = h('div', { class: 'sc-slots' }), items = [];
+    var showN = cap > 24 ? parts.length : cap, lim = (cap > 24 && parts.length > 16 && !SC.showAll) ? 16 : showN;
+    for (var i = 0; i < showN; i++) {
+      var p = parts[i], el;
+      if (p) {
+        var dw = S.canWrite ? dups[i] : [];
+        el = h('div', { class: 'sc-slot on' + (dw.length ? ' dup' : ''), title: dw.length ? 'সম্ভাব্য ডুপ্লিকেট: ' + dw.join(', ') : null }, h('em', null, bn(i + 1)), scAv(p.n, 30), h('b', null, p.n), p.club ? h('small', null, p.club) : null, dw.length ? h('span', { class: 'sc-dupi' }, '⚠️ ' + dw.join(' · ')) : null);
+        el._k = scNorm(p.n + ' ' + (p.club || '') + (S.canWrite ? ' ' + ((regById[p.rid] || {}).uid || '') : '')); el._d = dw.length > 0; el._i = i;
+      } else { el = h('div', { class: 'sc-slot empty' }, h('em', null, bn(i + 1)), h('b', null, 'খালি স্লট')); el._k = ''; el._e = true; el._i = i; }
+      items.push(el); grid.append(el);
+    }
+    var apply = function () {
+      var term = scNorm(q.value), on = !!term || (S.canWrite && SC.dupOnly), hit = 0; SC.q = q.value;
+      items.forEach(function (el) {
+        var ok;
+        if (!on) ok = el._i < lim; else if (el._e) ok = false; else ok = (!term || el._k.indexOf(term) > -1) && (!(S.canWrite && SC.dupOnly) || el._d);
+        el.style.display = ok ? '' : 'none'; if (on && ok) hit++;
+      });
+      clr.style.display = term ? '' : 'none';
+      cnt.textContent = term ? (hit ? bn(hit) + ' জন পাওয়া গেছে' : '') : '';
+      none.style.display = on && !hit ? '' : 'none';
+    };
+    q.addEventListener('input', apply);
+    slots.append(grid, none); apply();
+    if (cap > 24 && parts.length > 16) slots.append(h('button', { type: 'button', class: 'btn ghost sm block', style: 'margin-top:12px', onclick: function () { SC.showAll = !SC.showAll; renderView(); } }, SC.showAll ? '▴ কম দেখান' : '▾ সবাইকে দেখুন (' + bn(parts.length) + ' জন)')); if (cap > 24 && parts.length < cap) slots.append(h('p', { class: 'muted small', style: 'margin-top:10px;text-align:center' }, '＋ আরও ' + bn(cap - parts.length) + 'টি স্লট খালি আছে'));
     w.append(slots);
     return w;
   }
