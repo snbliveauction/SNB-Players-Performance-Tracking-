@@ -1181,6 +1181,11 @@ body.sc-lock { overflow:hidden; }
 .sc-search-cnt { margin:0 2px 8px; min-height:0; } .sc-search-cnt:empty { display:none; } .sc-search-none { text-align:center; color:var(--muted,#8a97a6); font-size:13px; padding:14px 6px; }
 .sc-slot.dup { border-color:rgba(255,120,110,.7) !important; background:linear-gradient(160deg,rgba(255,120,110,.2),rgba(255,120,110,.04)) !important; flex-wrap:wrap; }
 .sc-regst { margin:8px 0; font-weight:700; font-size:14px; } .sc-regst.off { color:#ffb4ac; } .sc-regst.on { color:#b6f26b; }
+.sc-slot.tap { cursor:pointer; flex-wrap:wrap; -webkit-tap-highlight-color:transparent; } .sc-slot.tap .sc-chev { margin-left:auto; font-size:11px; color:var(--gold); transition:transform .2s; } .sc-slot.tap.open .sc-chev { transform:rotate(180deg); } .sc-slot.tap.open { grid-column:1/-1; }
+.sc-det { flex-basis:100%; display:grid; gap:6px; margin-top:6px; padding-top:8px; border-top:1px dashed rgba(231,194,106,.35); }
+.sc-det-r { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:rgba(0,0,0,.28); font-size:13px; min-width:0; } .sc-det-r span { flex:1; min-width:0; } .sc-det-r small { display:block; font-size:10.5px; letter-spacing:.5px; color:var(--muted,#8a97a6); } .sc-det-r b { display:block; overflow:visible !important; white-space:normal !important; word-break:break-all; font-size:15px; user-select:all; }
+.sc-det-r button { border:1px solid rgba(231,194,106,.45); background:none; color:var(--gold); border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; } .sc-det-no { font-size:12px; color:var(--muted,#8a97a6); }
+.sc-syncbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between; margin:0 0 10px; padding:10px 12px; border-radius:12px; border:1px solid rgba(231,194,106,.5); background:rgba(231,194,106,.1); font-size:13px; }
 .sc-dupi { flex-basis:100%; font-size:11px; color:#ffb4ac; font-weight:600; }
 .sc-dupbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between; margin:0 0 10px; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,120,110,.5); background:rgba(255,120,110,.1); color:#ffb4ac; font-size:13px; }
 </style>
@@ -5930,19 +5935,37 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       return why.filter(function (x, k, a) { return a.indexOf(x) === k; });
     };
     var dups = parts.map(dupOf), dupN = dups.filter(function (d) { return d.length; }).length;
-    var q = h('input', { type: 'search', class: 'sc-search-in', placeholder: '🔍 নিজের নাম বা ক্লাব দিয়ে খুঁজুন…', 'aria-label': 'প্লেয়ার খুঁজুন', autocomplete: 'off', enterkeyhint: 'search', value: SC.q || '' });
+    var q = h('input', { type: 'search', class: 'sc-search-in', placeholder: '🔍 নাম, ক্লাব বা User ID দিয়ে খুঁজুন…', 'aria-label': 'প্লেয়ার খুঁজুন', autocomplete: 'off', enterkeyhint: 'search', value: SC.q || '' });
     var cnt = h('div', { class: 'sc-search-cnt muted small' }), none = h('p', { class: 'sc-search-none', style: 'display:none' }, 'এই নামে কোনো কনফার্মড প্লেয়ার পাওয়া যায়নি। নাম বা বানান আবার চেক করুন।');
     var clr = h('button', { type: 'button', class: 'sc-search-x', 'aria-label': 'মুছুন', style: 'display:none', onclick: function () { q.value = ''; SC.q = ''; apply(); q.focus(); } }, '✕');
-    slots.append(h('div', { class: 'sc-search' }, q, clr), cnt);
+    slots.append(h('div', { class: 'sc-search' }, q, clr), cnt, h('p', { class: 'muted small', style: 'margin:0 2px 8px' }, '👆 যাচাই করতে প্লেয়ারের নামে ট্যাপ করুন — তার User ID ও Device দেখা যাবে।'));
     if (S.canWrite && dupN) slots.append(h('div', { class: 'sc-dupbar' }, '⚠️ অ্যাডমিন নোটিশ: ' + bn(dupN) + ' জন প্লেয়ারের তথ্য অন্য কারও সাথে মিলে গেছে — নিচে ⚠️ চিহ্নিত স্লট দেখুন।', h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { SC.dupOnly = !SC.dupOnly; apply(); } }, SC.dupOnly ? 'সবাইকে দেখান' : 'শুধু ডুপ্লিকেট দেখান')));
+    var needSync = parts.filter(function (p) { var r = regById[p.rid]; return r && !p.uid && (r.uid || r.dev); });
+    if (S.canWrite && needSync.length) slots.append(h('div', { class: 'sc-syncbar' }, '🔄 ' + bn(needSync.length) + ' জন কনফার্মড প্লেয়ারের User ID ও Device এখনো পাবলিকে সেভ হয়নি।', h('button', { type: 'button', class: 'btn sm', onclick: function (ev) {
+      var b = ev.currentTarget; b.disabled = true;
+      var np = parts.map(function (p) { var r = regById[p.rid]; return (r && !p.uid && (r.uid || r.dev)) ? Object.assign({}, p, { uid: r.uid || '', dev: r.dev || '' }) : p; });
+      S.db.collection('soloTours').doc(t.id).set({ parts: np }, { merge: true }).then(function () { toast('সিঙ্ক হয়েছে ✅'); }).catch(function (e) { b.disabled = false; writeFail(e); });
+    } }, 'এখনই সিঙ্ক করুন')));
     var grid = h('div', { class: 'sc-slots' }), items = [];
     var showN = cap > 24 ? parts.length : cap, lim = (cap > 24 && parts.length > 16 && !SC.showAll) ? 16 : showN;
     for (var i = 0; i < showN; i++) {
       var p = parts[i], el;
       if (p) {
         var dw = S.canWrite ? dups[i] : [];
-        el = h('div', { class: 'sc-slot on' + (dw.length ? ' dup' : ''), title: dw.length ? 'সম্ভাব্য ডুপ্লিকেট: ' + dw.join(', ') : null }, h('em', null, bn(i + 1)), scAv(p.n, 30), h('b', null, p.n), p.club ? h('small', null, p.club) : null, dw.length ? h('span', { class: 'sc-dupi' }, '⚠️ ' + dw.join(' · ')) : null);
-        el._k = scNorm(p.n + ' ' + (p.club || '') + (S.canWrite ? ' ' + ((regById[p.rid] || {}).uid || '') : '')); el._d = dw.length > 0; el._i = i;
+        var rr = regById[p.rid] || {}, puid = p.uid || rr.uid || '', pdev = p.dev || rr.dev || '';
+        el = h('div', { class: 'sc-slot on tap' + (dw.length ? ' dup' : ''), role: 'button', tabindex: '0', 'aria-expanded': 'false', title: dw.length ? 'সম্ভাব্য ডুপ্লিকেট: ' + dw.join(', ') : null }, h('em', null, bn(i + 1)), scAv(p.n, 30), h('b', null, p.n), p.club ? h('small', null, p.club) : null, h('span', { class: 'sc-chev', 'aria-hidden': 'true' }, '▼'), dw.length ? h('span', { class: 'sc-dupi' }, '⚠️ ' + dw.join(' · ')) : null);
+        (function (el, puid, pdev) {
+          var det = null, cprow = function (lb, v, ic) { return h('div', { class: 'sc-det-r' }, h('span', null, h('small', null, ic + ' ' + lb), h('b', null, v)), h('button', { type: 'button', onclick: function (ev) { ev.stopPropagation(); try { navigator.clipboard.writeText(v); toast('কপি হয়েছে ✅'); } catch (e) { toast('কপি করা যায়নি'); } } }, 'কপি')); };
+          var tg = function () {
+            if (det) { det.remove(); det = null; el.classList.remove('open'); el.setAttribute('aria-expanded', 'false'); return; }
+            det = h('div', { class: 'sc-det', onclick: function (ev) { ev.stopPropagation(); } });
+            if (puid || pdev) { if (puid) det.append(cprow('USER ID', puid, '🆔')); if (pdev) det.append(cprow('DEVICE', pdev, '📱')); }
+            else det.append(h('div', { class: 'sc-det-no' }, 'এই প্লেয়ারের User ID / Device তথ্য সংরক্ষিত নেই।'));
+            el.append(det); el.classList.add('open'); el.setAttribute('aria-expanded', 'true');
+          };
+          el.addEventListener('click', tg); el.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target === el) { ev.preventDefault(); tg(); } });
+        })(el, puid, pdev);
+        el._k = scNorm(p.n + ' ' + (p.club || '') + ' ' + puid + ' ' + pdev); el._d = dw.length > 0; el._i = i;
       } else { el = h('div', { class: 'sc-slot empty' }, h('em', null, bn(i + 1)), h('b', null, 'খালি স্লট')); el._k = ''; el._e = true; el._i = i; }
       items.push(el); grid.append(el);
     }
@@ -6366,7 +6389,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (parts.some(function (p) { return p.rid === r.id; })) { await S.db.collection('soloRegs').doc(r.id).set({ status: 'confirmed' }, { merge: true }); return; }
     if (parts.length >= cap) { toast('সব স্লট পূর্ণ'); return; } if (t.status !== 'reg') { toast('রেজিস্ট্রেশন পর্ব শেষ'); return; }
     var thumb = await scThumb(r.photo), nm = r.name, base = nm, k = 2; while (parts.some(function (p) { return scNorm(p.n) === scNorm(nm); })) nm = base + ' ' + k++;
-    try { var b = S.db.batch(); b.set(S.db.collection('soloTours').doc(t.id), { parts: parts.concat([{ id: scId(), n: nm, rid: r.id, club: r.club || '', ph: thumb }]) }, { merge: true }); b.set(S.db.collection('soloRegs').doc(r.id), { status: 'confirmed' }, { merge: true }); await b.commit(); haptic(15); toast(nm + ' কনফার্ম ✅'); } catch (e) { writeFail(e); }
+    try { var b = S.db.batch(); b.set(S.db.collection('soloTours').doc(t.id), { parts: parts.concat([{ id: scId(), n: nm, rid: r.id, club: r.club || '', ph: thumb, uid: r.uid || '', dev: r.dev || '' }]) }, { merge: true }); b.set(S.db.collection('soloRegs').doc(r.id), { status: 'confirmed' }, { merge: true }); await b.commit(); haptic(15); toast(nm + ' কনফার্ম ✅'); } catch (e) { writeFail(e); }
   }
   async function scConfirmDraw(t) {
     var d = SC.draw, now = Date.now(), b = S.db.batch(), n = 0;
