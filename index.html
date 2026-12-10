@@ -1078,6 +1078,24 @@ body { background-image: radial-gradient(900px 500px at 85% -10%, rgba(231,194,1
 .tt-badge { position:absolute !important; top:16px; right:16px; z-index:2; padding:5px 11px; font:800 11px/1 "Barlow Condensed",sans-serif; letter-spacing:.22em; background:linear-gradient(90deg,#d6f65a,#a4d82f); color:#0b1a08; clip-path:polygon(10% 0,100% 0,90% 100%,0 100%); box-shadow:0 0 18px rgba(182,242,58,.5); }
 @media (prefers-reduced-motion:reduce) { .tt-x::before { animation:none; } .tt-hero, .tt-x { animation:none; } }
 
+/* ---- chooser: compact header + tighter cards ---- */
+.tt-hero { padding:2px 2px 0 !important; background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; overflow:visible !important; }
+.tt-hero::after { content:'' !important; display:block; position:static !important; width:auto !important; height:1px !important; margin-top:14px; opacity:1 !important; background:linear-gradient(90deg,rgba(231,194,106,.6),rgba(231,194,106,.05)) !important; }
+.tt-hero .tt-h { margin:12px 0 2px !important; font-size:22px !important; }
+.tt-hero .tt-sub { font-size:13px; color:#8fa0ad; }
+.tt-hero .tt-kick { padding:5px 11px; font-size:10.5px; }
+.tt-x { padding:16px 16px 16px !important; }
+.tt-top { margin-bottom:10px; } .tt-e { width:44px; height:44px; font-size:22px; }
+.tt-t { font-size:21px !important; margin-bottom:4px; } .tt-d { max-width:72%; font-size:13px !important; }
+.tt-tags { margin-top:10px; } .tt-tags span { padding:4px 10px; font-size:11.5px; }
+.tt-x .tt-go { width:38px; height:38px; right:14px; bottom:14px; font-size:24px !important; }
+.tt-auction::after { width:130px; height:130px; right:-14px; bottom:-14px; } .tt-solo::after { width:96px; }
+/* saved registration summary */
+.pz-saved { display:flex; align-items:center; gap:14px; padding:12px; margin-bottom:10px; border-radius:16px; border:1px dashed rgba(182,242,58,.5); background:rgba(182,242,58,.06); }
+.pz-saved img { width:60px; height:60px; flex:none; border-radius:50%; object-fit:cover; border:3px solid #E7C26A; box-shadow:0 0 18px rgba(231,194,106,.3); }
+.pz-sv { min-width:0; display:grid; gap:2px; } .pz-sv small { color:#b6f23a; font-size:12px; font-weight:700; } .pz-sv b { font-size:17px; color:#fff; } .pz-sv span { font-size:12.5px; color:#9db0bd; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pz-sbtn { display:flex; gap:8px; margin-bottom:6px; } .pz-sbtn .btn { flex:1; white-space:nowrap; padding:11px 8px; }
+
 /* ---- draw show ---- */
 body.sc-lock { overflow:hidden; }
 .sc-dr { position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; align-items:center; gap:14px; padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom)); overflow-y:auto; color:#fff;
@@ -5727,9 +5745,11 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     return avatar(f || { name: name || '?' }, size || 34);
   }
   function scField(label, input, hint) { return h('label', { class: 'sc-f' }, h('span', null, label), input, hint ? h('small', null, hint) : null); }
+  function scDraftSave() { if (!SC.dk) return; try { localStorage.setItem(SC.dk, JSON.stringify(SC.f)); } catch (e) { try { var c = Object.assign({}, SC.f); delete c.photo; localStorage.setItem(SC.dk, JSON.stringify(c)); } catch (e2) { } } }
+  function scDraftClear() { SC.f = {}; SC.edit = false; try { if (SC.dk) localStorage.removeItem(SC.dk); } catch (e) { } }
   function scInput(key, attrs) {
     var el = h('input', Object.assign({ value: SC.f[key] || '' }, attrs || {}));
-    el.addEventListener('input', function () { SC.f[key] = el.value; }); return el;
+    el.addEventListener('input', function () { SC.f[key] = el.value; scDraftSave(); }); return el;
   }
   function scSteps(t) {
     var flow = [['reg', 'রেজিস্ট্রেশন'], ['draw', 'ড্র']]; if (t.fmt === 'grp') flow.push(['group', 'গ্রুপ']); flow.push(['ko', 'নকআউট'], ['done', 'চ্যাম্পিয়ন']);
@@ -5823,34 +5843,44 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
   }
   function scRegForm(t) {
     var key = 'scReg:' + t.id, had = ''; try { had = localStorage.getItem(key) || ''; } catch (e) { }
+    SC.dk = 'scDraft:' + t.id; if (SC.dkl !== SC.dk) { SC.dkl = SC.dk; SC.edit = false; try { var dd = JSON.parse(localStorage.getItem(SC.dk) || 'null'); if (dd && typeof dd === 'object') SC.f = dd; } catch (e) { } }
     var stp = function (i, ti, tx) { return h('div', { class: 'pz-st' }, h('i', null, String(i)), h('div', null, h('b', null, ti), h('small', null, tx))); };
     var box = h('section', { class: 'home-panel sc-reg pz-reg' },
       h('div', { class: 'pz-rh' }, h('div', { class: 'pz-banner pz-bn2' }, h('span', null, 'REGISTER NOW')), h('p', null, (+t.fee ? 'মাত্র ৩টি সহজ ধাপে' : 'সম্পূর্ণ ফ্রি · মাত্র ৩টি সহজ ধাপে') + ' রেজিস্ট্রেশন')),
       h('div', { class: 'pz-steps' }, stp(1, 'ইনফো কার্ড বানান', 'নিজের তথ্য ও ছবি দিয়ে'), stp(2, 'Facebook গ্রুপে পোস্ট করুন', 'কার্ডটি আমাদের গ্রুপে শেয়ার করুন'), stp(3, 'পোস্টের লিংক দিন', 'নিচে লিংক দিয়ে সম্পন্ন করুন')),
       h('p', { class: 'muted small pz-note' }, '🔒 আপনার তথ্য শুধু টুর্নামেন্টের কাজে ব্যবহার হবে।'));
-    if (had) { box.append(h('div', { class: 'sc-ok' }, '✅ আপনার রেজিস্ট্রেশন জমা হয়েছে (' + had + ')। অ্যাডমিন যাচাই করে কনফার্ম করলে নাম তালিকায় উঠবে।'), h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { try { localStorage.removeItem(key); } catch (e) { } SC.f = {}; renderView(); } }, 'আরেকজনের জন্য জমা দিন')); return box; }
+    if (had) { box.append(h('div', { class: 'sc-ok' }, '✅ আপনার রেজিস্ট্রেশন জমা হয়েছে (' + had + ')। অ্যাডমিন যাচাই করে কনফার্ম করলে নাম তালিকায় উঠবে।'), h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { try { localStorage.removeItem(key); } catch (e) { } scDraftClear(); renderView(); } }, 'আরেকজনের জন্য জমা দিন')); return box; }
     var agree = h('input', { type: 'checkbox' });
     var f = { name: scInput('rn', { placeholder: 'পুরো নাম', maxlength: 40, autocomplete: 'name' }), club: scInput('rc', { placeholder: 'আপনার ক্লাবের নাম (না থাকলে “Independent”)', maxlength: 40 }),
       uid: scInput('ru', { placeholder: 'আপনার eFootball User ID', maxlength: 30, autocapitalize: 'off', autocomplete: 'off' }), dev: scInput('rd', { placeholder: 'যেমন: iPhone 13 / Redmi Note 11', maxlength: 40 }), trx: scInput('rt', { placeholder: '(যেমন) 9AB3XYZ12', maxlength: 30 }),
       post: scInput('rg', { type: 'url', placeholder: 'https://facebook.com/groups/…/posts/…', maxlength: 300, inputmode: 'url' }) };
     var prev = h('div', { class: 'sc-ph' + (SC.f.photo ? ' has' : '') }, SC.f.photo ? h('img', { src: SC.f.photo, alt: '' }) : h('span', null, '📷')), fin = h('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: async function (ev) {
       var fl = ev.target.files && ev.target.files[0]; if (!fl) return;
-      try { SC.f.photo = await scPhoto(fl); prev.className = 'sc-ph has'; prev.replaceChildren(h('img', { src: SC.f.photo, alt: '' })); } catch (e) { toast('ছবিটি পড়া যায়নি, অন্য ছবি দিন।'); }
+      try { SC.f.photo = await scPhoto(fl); scDraftSave(); prev.className = 'sc-ph has'; prev.replaceChildren(h('img', { src: SC.f.photo, alt: '' })); } catch (e) { toast('ছবিটি পড়া যায়নি, অন্য ছবি দিন।'); }
     } });
-    box.append(scField('নাম *', f.name), scField('ক্লাবের নাম *', f.club), h('div', { class: 'sc-f' }, h('span', null, 'আপনার ছবি *'), h('div', { class: 'sc-phr' }, prev, h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { fin.click(); } }, SC.f.photo ? 'ছবি বদলান' : 'ছবি বাছুন'), fin), h('small', null, 'পরিষ্কার মুখের ছবি দিন — কার্ডে ও ড্র-তে এটাই দেখাবে')),
-      scField('User ID *', f.uid, 'গেমের ভেতরের আপনার User ID'), scField('Device Name *', f.dev, 'যে ডিভাইসে খেলবেন তার নাম'));
-    if (+t.fee) box.append(scField('পেমেন্ট TrxID *', f.trx, 'এন্ট্রি ফি ৳' + bn(+t.fee) + ' পাঠিয়ে TrxID দিন' + (SC_PAY ? ' · ' + SC_PAY : '')));
+    var full = [scField('নাম *', f.name), scField('ক্লাবের নাম *', f.club), h('div', { class: 'sc-f' }, h('span', null, 'আপনার ছবি *'), h('div', { class: 'sc-phr' }, prev, h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { fin.click(); } }, SC.f.photo ? 'ছবি বদলান' : 'ছবি বাছুন'), fin), h('small', null, 'পরিষ্কার মুখের ছবি দিন — কার্ডে ও ড্র-তে এটাই দেখাবে')),
+      scField('User ID *', f.uid, 'গেমের ভেতরের আপনার User ID'), scField('Device Name *', f.dev, 'যে ডিভাইসে খেলবেন তার নাম')];
+    if (+t.fee) full.push(scField('পেমেন্ট TrxID *', f.trx, 'এন্ট্রি ফি ৳' + bn(+t.fee) + ' পাঠিয়ে TrxID দিন' + (SC_PAY ? ' · ' + SC_PAY : '')));
     var read = function () { return { name: f.name.value.trim(), club: f.club.value.trim(), photo: SC.f.photo || '', uid: f.uid.value.trim(), dev: f.dev.value.trim(), trx: f.trx.value.trim(), post: f.post.value.trim() }; };
-    box.append(h('button', { type: 'button', class: 'btn block sc-cardbtn', onclick: function () {
+    var openCard = function () {
       var v = read(), err = scValidate(v, +t.fee > 0, false); if (err) { toast(err); return; }
+      SC.f.carded = true; SC.edit = false; scDraftSave();
       startSpecial('soloreg', { solo2: { name: v.name, club: v.club, photo: v.photo, tname: t.name, season: t.season || '', fee: +t.fee || 0, uid: v.uid, dev: v.dev, start: t.startAt || '', code: scCode(v.name + v.uid), date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() } }, 'REGISTRATION', 'solo-reg');
-    } }, '🪪 ইনফো কার্ড বানান'),
-      h('div', { class: 'sc-sep' }, h('span', null, 'কার্ড Facebook গ্রুপে পোস্ট করার পর')), scField('গ্রুপে করা পোস্টের লিংক *', f.post, 'পোস্টের “Copy link” দিয়ে লিংক এখানে দিন'));
+    };
+    var compact = SC.f.carded && !SC.edit && !scValidate(read(), +t.fee > 0, false), sv = read();
+    if (compact) {
+      box.append(h('div', { class: 'pz-saved' }, sv.photo ? h('img', { src: sv.photo, alt: '' }) : null, h('div', { class: 'pz-sv' }, h('small', null, '✅ আপনার ইনফো কার্ড তৈরি আছে'), h('b', null, sv.name), h('span', null, sv.club + ' · ' + sv.uid + ' · ' + sv.dev))),
+        h('div', { class: 'row pz-sbtn' }, h('button', { type: 'button', class: 'btn ghost sm', onclick: openCard }, '🪪 কার্ড আবার দেখুন'), h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { SC.edit = true; renderView(); } }, '✏️ তথ্য বদলান')));
+    } else {
+      full.forEach(function (el) { box.append(el); });
+      box.append(h('button', { type: 'button', class: 'btn block sc-cardbtn', onclick: openCard }, '🪪 ইনফো কার্ড বানান'));
+    }
+    box.append(h('div', { class: 'sc-sep' }, h('span', null, compact ? 'কার্ড পোস্ট করা হয়ে গেলে শুধু লিংকটা দিন' : 'কার্ড Facebook গ্রুপে পোস্ট করার পর')), scField('গ্রুপে করা পোস্টের লিংক *', f.post, 'পোস্টের “Copy link” দিয়ে লিংক এখানে দিন — আপনার তথ্য সেভ করা থাকবে, পরে এসে শুধু লিংক দিলেই হবে'));
     box.append(h('label', { class: 'sc-agree' }, agree, h('span', null, 'আমি নিয়মকানুন মেনে চলব এবং আমার তথ্য সঠিক।')));
     var go = h('button', { type: 'button', class: 'btn block pz-cta', onclick: async function () {
       var v = read(), err = scValidate(v, +t.fee > 0, true); if (err) { toast(err); return; } if (!agree.checked) { toast('নিয়মকানুনে সম্মতি দিন'); return; }
       go.disabled = true; go.textContent = 'জমা হচ্ছে…';
-      try { await S.db.collection('soloRegs').add({ tid: t.id, name: v.name, club: v.club, photo: v.photo, post: v.post, uid: v.uid, dev: v.dev, trx: v.trx, status: 'pending', ts: Date.now() }); try { localStorage.setItem(key, v.name); } catch (e) { } SC.f = {}; haptic(25); toast('রেজিস্ট্রেশন জমা হয়েছে ✅'); renderView(); }
+      try { await S.db.collection('soloRegs').add({ tid: t.id, name: v.name, club: v.club, photo: v.photo, post: v.post, uid: v.uid, dev: v.dev, trx: v.trx, status: 'pending', ts: Date.now() }); try { localStorage.setItem(key, v.name); } catch (e) { } scDraftClear(); haptic(25); toast('রেজিস্ট্রেশন জমা হয়েছে ✅'); renderView(); }
       catch (e) { go.disabled = false; go.textContent = 'রেজিস্ট্রেশন সম্পন্ন করুন'; console.error(e); toast('জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন।'); }
     } }, 'রেজিস্ট্রেশন সম্পন্ন করুন');
     box.append(go); return box;
@@ -7340,7 +7370,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     host.hidden = ty !== 'auction';
     var pick = function (k) { S.tType = k; haptic(10); renderView(); window.scrollTo({ top: 0 }); };
     if (!ty) {
-      wrap.append(h('section', { class: 'home-panel tt-hero' }, h('div', { class: 'tt-kick' }, h('i', null), 'SNB TOURNAMENTS'), h('h3', { class: 'tt-h' }, 'কোন টুর্নামেন্ট দেখবেন?'), h('p', { class: 'tt-sub' }, 'আপনার পছন্দের টুর্নামেন্টটি বেছে নিন — রেজিস্ট্রেশন, ফিক্সচার আর রেজাল্ট সব এক জায়গায়।')));
+      wrap.append(h('section', { class: 'home-panel tt-hero' }, h('div', { class: 'tt-kick' }, h('i', null), 'SNB TOURNAMENTS'), h('h3', { class: 'tt-h' }, 'কোন টুর্নামেন্ট দেখবেন?'), h('p', { class: 'tt-sub' }, 'একটা বেছে নিন')));
       [['solo', '🎯', 'Solo টুর্নামেন্ট', 'একা লড়াই — রেজিস্ট্রেশন, গ্রুপ আর নকআউটে চ্যাম্পিয়ন হওয়ার সুযোগ', ['রেজিস্ট্রেশন', 'গ্রুপ পর্ব', 'নকআউট'], 'SOLO', 'NEW'], ['auction', '🪙', 'Auction টুর্নামেন্ট', 'নিলামে নিজের দল গড়ে সরাসরি লড়াই', ['নিলাম', 'দল গঠন', 'লিগ'], 'AUCTION', '']].forEach(function (x, i) {
         var chips = h('div', { class: 'tt-tags' }); x[4].forEach(function (c) { chips.append(h('span', null, c)); });
         wrap.append(h('button', { type: 'button', class: 'tt-card tt-x tt-' + x[0], style: 'animation-delay:' + (0.08 + i * 0.1) + 's', onclick: function () { pick(x[0]); } },
