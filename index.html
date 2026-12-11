@@ -962,6 +962,17 @@ body { background-image: radial-gradient(900px 500px at 85% -10%, rgba(231,194,1
 .tt-card { display:flex; align-items:center; gap:14px; width:100%; padding:18px; border-radius:18px; border:1px solid rgba(231,194,106,.25); background:linear-gradient(160deg,rgba(231,194,106,.12),rgba(255,255,255,.02)),var(--surface); color:inherit; font:inherit; text-align:left; cursor:pointer; box-shadow:0 10px 30px rgba(0,0,0,.35); }
 .tt-card:active { transform:scale(.985); } .tt-e { font-size:34px; } .tt-card .grow { flex:1; display:grid; gap:3px; } .tt-card b { font-size:18px; } .tt-card small { color:var(--muted,#8a97a6); font-size:13px; } .tt-go { font-size:28px; color:var(--gold); }
 .tt-bar { margin-bottom:2px; } .tt-bar button { flex:1; text-align:center; }
+
+/* ---- Solo: ২ লেগ নকআউট + সামগ্রিক র‍্যাংক ---- */
+.sc-dcol { justify-content:flex-start !important; width:210px !important; } .sc-dcol .sc-mini::after { display:none !important; }
+.sc-dm2 .sc-r b { font:800 13px/1.2 "Barlow Condensed",sans-serif; letter-spacing:.04em; white-space:nowrap; } .sc-dm2-f { padding:5px 11px 7px; font-size:11.5px; color:var(--mute,#9aa7b5); border-top:1px dashed rgba(231,194,106,.25); }
+.sc-seedbox h3 { margin:0 0 4px; } .sc-seed { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; margin-top:6px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); }
+.sc-seed.q { background:linear-gradient(90deg,rgba(231,194,106,.28),rgba(231,194,106,.06)); border-color:rgba(231,194,106,.5); } .sc-seed em { font:800 15px/1 "Barlow Condensed",sans-serif; font-style:normal; width:22px; opacity:.8; } .sc-seed b { flex:1; } .sc-seed small { font-size:11.5px; opacity:.85; }
+.rk .rk-how { margin:10px 0; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.04); font-size:13.5px; } .rk .rk-how summary { cursor:pointer; font-weight:700; } .rk .rk-how ol { margin:8px 0 4px 18px; padding:0; line-height:1.7; }
+.rk .rk-q { margin:8px 0 12px; padding:10px 12px; border-radius:12px; font-size:13.5px; line-height:1.55; background:rgba(182,242,58,.10); border:1px solid rgba(182,242,58,.35); }
+.rk-wrap { overflow-x:auto; margin-top:10px; } .rk-tb { width:100%; border-collapse:collapse; font-size:13.5px; } .rk-tb th { text-align:center; font-size:11.5px; opacity:.7; padding:6px 4px; } .rk-tb td { text-align:center; padding:8px 4px; border-top:1px solid rgba(255,255,255,.07); } .rk-tb td.nm { text-align:left; font-weight:700; min-width:128px; }
+.rk-tb tr.q td { background:linear-gradient(90deg,rgba(231,194,106,.26),rgba(231,194,106,.05)); } .rk-tb tr.pl td { background:rgba(103,215,232,.10); } .rk-tag { display:block; font-weight:600; font-size:11px; opacity:.9; margin-top:2px; } .rk-tag.out { opacity:.55; }
+.rk-tb td.pt { font-weight:800; color:#E7C26A; }
 /* ---- Solo Cup premium layer ---- */
 .tt-back { display:flex; align-items:center; gap:8px; width:max-content; padding:8px 14px 8px 10px; border-radius:99px; border:1px solid rgba(231,194,106,.25); background:rgba(255,255,255,.04); color:inherit; font:inherit; font-size:13.5px; cursor:pointer; }
 .tt-back span { font-size:20px; line-height:1; color:var(--gold); } .tt-back em { font-style:normal; font:800 10px/1 "Barlow Condensed",sans-serif; letter-spacing:.22em; padding:4px 7px; border-radius:6px; background:rgba(231,194,106,.16); color:var(--gold-2); }
@@ -5785,7 +5796,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
   }
   function scKoSeeds(t, byRating) {
     var ids = (t.parts || []).map(function (p) { return p.id; });
-    if (!byRating) return scShuf(ids);
+    if (!byRating || scIsDuel(t)) return scShuf(ids);
     return scShuf(ids).map(function (id) { return { id: id, r: scRating(scNm(t, id)) }; }).sort(function (x, y) { return y.r - x.r; }).map(function (x) { return x.id; });
   }
   function scKoDocs(t, seeds, now) {
@@ -5807,6 +5818,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
   async function scReconcile() {
     var t = scCur(); if (!t || SC.recon || !S.canWrite || t.status === 'reg' || t.status === 'draw') return;
     SC.recon = true;
+    if (scIsDuel(t)) { try { await scDuelReconcile(t); } catch (e) { console.error(e); } finally { SC.recon = false; } return; }
     try {
       var ms = SC.matches, batch = S.db.batch(), dirty = false, now = Date.now(), by = {};
       ms.forEach(function (m) { by[m.id] = m; });
@@ -5832,7 +5844,9 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
   }
   async function scSaveResult(t, m, as, bs, pw) {
     var d = { as: as, bs: bs, st: 'done', dt: Date.now(), pw: as === bs ? pw : null };
-    if (m.stage !== 'grp' && as === bs && !pw) { toast('নকআউটে ড্র হয় না — পেনাল্টি বিজয়ী বাছুন'); return false; }
+    if (m.leg === 3 && as === bs) { toast('পেনাল্টি শুটআউটে ড্র হয় না — জয়ীর স্কোর বেশি দিন (যেমন ৪–৩)'); return false; }
+    if (m.leg) d.pw = null;
+    else if (m.stage !== 'grp' && as === bs && !pw) { toast('নকআউটে ড্র হয় না — পেনাল্টি বিজয়ী বাছুন'); return false; }
     try { await S.db.collection('soloMatches').doc(m.id).set(d, { merge: true }); toast('রেজাল্ট সেভ ✅'); return true; } catch (e) { writeFail(e); return false; }
   }
   /* ---- ui helpers ---- */
@@ -5875,7 +5889,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
         h('div', { class: 'pz-tile' }, h('small', null, 'TOTAL SLOTS'), h('b', { class: 'pz-aqua' }, String(cap)))),
       h('div', { class: 'pz-fill' }, h('div', { class: 'pz-fbar' }, h('i', { style: 'width:' + Math.min(100, n / cap * 100) + '%' })),
         h('span', null, bn(n) + '/' + bn(cap) + ' জন রেজিস্টার্ড' + (left > 0 && t.status === 'reg' ? ' · আর মাত্র ' + bn(left) + 'টি স্লট বাকি' : ''))),
-      h('div', { class: 'sc-chips pz-chips' }, h('span', null, icoEl('trophy', 15), t.fmt === 'grp' ? 'গ্রুপ + নকআউট' : 'সরাসরি নকআউট')),
+      h('div', { class: 'sc-chips pz-chips' }, h('span', null, icoEl('trophy', 15), t.fmt === 'grp' ? 'গ্রুপ + নকআউট' : t.fmt === 'duel' ? '২ লেগ নকআউট' : 'সরাসরি নকআউট')),
       t.status === 'reg' && !t.regOff && cd ? h('div', { class: 'sc-cd' }, h('i', null), cd === 'শেষ' ? 'রেজিস্ট্রেশন সময় শেষ' : 'রেজিস্ট্রেশন বন্ধ হতে ' + cd) : null,
       scSteps(t));
     if (SC_SPONSORS.length) {
@@ -5919,10 +5933,10 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     wrap.append(SC.sub === 'groups' ? scGroups(t) : SC.sub === 'bracket' ? scBracket(t) : SC.sub === 'matches' ? scMatches(t) : SC.sub === 'stats' ? scStats(t) : SC.sub === 'admin' ? scAdmin(t) : scHome(t));
     return wrap;
   }
-  function scStats(t) {
+  function scGoldenBoot(t) {
     var w = h('div', { class: 'stack' }), tot = {};
     (t.parts || []).forEach(function (p) { tot[p.id] = { n: p.n, g: 0, c: 0, p: 0 }; });
-    var done = SC.matches.filter(function (m) { return !m.bye && scDone(m); }), goals = 0;
+    var done = SC.matches.filter(function (m) { return !m.bye && m.leg !== 3 && scDone(m); }), goals = 0;
     done.forEach(function (m) { goals += (+m.as || 0) + (+m.bs || 0); [[m.a, +m.as, +m.bs], [m.b, +m.bs, +m.as]].forEach(function (x) { var r = tot[x[0]]; if (!r) return; r.g += x[1] || 0; r.c += x[2] || 0; r.p++; }); });
     var rows = Object.keys(tot).map(function (k) { return tot[k]; }).filter(function (r) { return r.p > 0; }).sort(function (a, b) { return b.g - a.g || a.c - b.c || a.p - b.p || a.n.localeCompare(b.n); });
     var sm = function (v, l) { return h('div', { class: 'gb-st' }, h('b', null, v), h('small', null, l)); };
@@ -5966,6 +5980,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
   function scHome(t) {
     var w = h('div', { class: 'stack' }), cap = +t.cap || 16, parts = t.parts || [];
     if (SC.go) { var goK = SC.go; SC.go = null; setTimeout(function () { var el = document.getElementById(goK === 'rules' ? 'sc-rules' : 'sc-overview'); if (!el) el = document.getElementById('sc-overview'); if (!el) return; if (goK === 'rules') el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('sc-flash'); setTimeout(function () { el.classList.remove('sc-flash'); }, 2200); }, 120); }
+    if (scIsDuel(t)) w.append(scDuelInfo(t));
     if (t.rules) w.append(h('details', { class: 'home-panel sc-rules', id: 'sc-rules' }, h('summary', null, h('span', null, '📜 নিয়মকানুন'), h('button', { type: 'button', class: 'sc-linkbtn', title: 'এই সেকশনের লিংক কপি করুন', onclick: function (ev) { scCopyLink('rules', ev); } }, '🔗 লিংক কপি')), h('p', null, t.rules)));
     if (scRegOpen(t)) w.append(scRegForm(t));
     else if (t.status === 'reg') w.append(h('section', { class: 'home-panel' }, h('b', null, parts.length >= cap ? '✅ সব স্লট পূর্ণ' : '🔒 রেজিস্ট্রেশন বন্ধ'), h('p', { class: 'muted small' }, (t.regOff ? 'নতুন রেজিস্ট্রেশন নেওয়া বন্ধ আছে। ড্র হলে ফিক্সচার এখানে দেখা যাবে।' : 'অ্যাডমিন ড্র করলে ফিক্সচার এখানে দেখা যাবে।'))));
@@ -6200,6 +6215,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     return w;
   }
   function scBracket(t) {
+    if (scIsDuel(t)) return scDuelBracket(t);
     var cols = h('div', { class: 'sc-br' }), any = false;
     SC_KO.forEach(function (st) {
       var ms = SC.matches.filter(function (m) { return m.stage === st; }).sort(function (a, b) { return a.idx - b.idx; }); if (!ms.length) return; any = true;
@@ -6240,8 +6256,8 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     var rk = function (m) { return scDone(m) ? 2 : m.rp ? 1 : 0; };
     var all = SC.matches.filter(function (m) { return !m.bye; });
     if (!all.length) { w.append(h('div', { class: 'home-panel' }, 'কোনো ম্যাচ নেই।')); return w; }
-    var ord = function (m) { return m.stage === 'grp' ? 0 : SC_KO.indexOf(m.stage) >= 0 ? 1 + SC_KO.indexOf(m.stage) : 9; };
-    var byRank = function (x, y) { return rk(x) - rk(y) || ord(x) - ord(y) || (x.md || 0) - (y.md || 0) || (x.grp || '').localeCompare(y.grp || '') || (x.idx || 0) - (y.idx || 0); };
+    var ord = function (m) { return m.stage === 'grp' ? 0 : SC_KO.indexOf(m.stage) >= 0 ? 1 + SC_KO.indexOf(m.stage) : SC_DUS.indexOf(m.stage) >= 0 ? 1 + SC_DUS.indexOf(m.stage) : 9; };
+    var byRank = function (x, y) { return rk(x) - rk(y) || ord(x) - ord(y) || (x.md || 0) - (y.md || 0) || (x.grp || '').localeCompare(y.grp || '') || (x.idx || 0) - (y.idx || 0) || (x.leg || 0) - (y.leg || 0); };
     if (me) {
       var mine = all.filter(function (m) { return m.a === me || m.b === me; }).sort(byRank);
       if (!mine.length) { w.append(h('div', { class: 'home-panel' }, 'আপনার কোনো ম্যাচ নেই।')); return w; }
@@ -6251,7 +6267,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       });
       return w;
     }
-    var stages = []; ['grp'].concat(SC_KO, ['third']).forEach(function (st) { if (all.some(function (m) { return m.stage === st; })) stages.push(st); });
+    var stages = []; ['grp'].concat(SC_KO, SC_DUS, ['third']).forEach(function (st) { if (all.some(function (m) { return m.stage === st; })) stages.push(st); });
     var pend = function (st) { return all.some(function (m) { return m.stage === st && !scDone(m); }); };
     var stg = SC.ms; if (stages.indexOf(stg) < 0) stg = stages.filter(pend)[0] || stages[stages.length - 1];
     if (stages.length > 1) { var sb = h('div', { class: 'sc-tabs sm' }); stages.forEach(function (st) { sb.append(h('button', { type: 'button', class: st === stg ? 'on' : '', onclick: function () { SC.ms = st; renderView(); } }, SC_ST[st])); }); w.append(sb); }
@@ -6278,7 +6294,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     var d = scDone(m), win = scWin(m), tk = h('div', { class: 'sc-tk' + (d ? ' d' : m.rp ? ' rp' : '') });
     tk.append(h('div', { class: 'sc-tr' }, h('div', { class: 'sc-pl' + (win === m.a ? ' w' : '') }, scAv(scNm(t, m.a), 34), h('b', null, scNm(t, m.a))),
       h('div', { class: 'sc-sc' }, d ? bn(+m.as) + ' – ' + bn(+m.bs) : 'VS'), h('div', { class: 'sc-pl r' + (win === m.b ? ' w' : '') }, h('b', null, scNm(t, m.b)), scAv(scNm(t, m.b), 34))));
-    var meta = (m.stage === 'grp' ? (m.grp ? 'গ্রুপ ' + m.grp + ' · ' : '') + 'দিন ' + bn(m.md || 1) + ' · ' : '') + (d ? (m.pw && +m.as === +m.bs ? 'পেনাল্টিতে ' + scNm(t, scWin(m)) : 'শেষ') : m.rp ? '📨 স্কোর জমা — যাচাই চলছে' : 'বাকি');
+    var meta = (m.stage === 'grp' ? (m.grp ? 'গ্রুপ ' + m.grp + ' · ' : '') + 'দিন ' + bn(m.md || 1) + ' · ' : '') + (m.leg ? scStL(m.stage) + ' · ' + (m.leg === 3 ? '🥅 পেনাল্টি ডিসাইডার (স্কোর = শুটআউট)' : 'লেগ ' + bn(m.leg) + ' · হোম: ' + scNm(t, m.a)) + ' · ' : '') + (d ? (m.pw && +m.as === +m.bs ? 'পেনাল্টিতে ' + scNm(t, scWin(m)) : 'শেষ') : m.rp ? '📨 স্কোর জমা — যাচাই চলছে' : 'বাকি');
     var act = h('div', { class: 'sc-ta' }, h('small', null, meta));
     var form = h('div', { class: 'sc-rep', hidden: true });
     if (S.canWrite) act.append(h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { form.hidden = !form.hidden; } }, d ? '✎ সংশোধন' : '＋ রেজাল্ট'));
@@ -6297,13 +6313,13 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       try { var rdoc = { tid: t.id, mid: m.id, as: x, bs: y, pw: pw.value || '', by: SC.meId || '', note: '', ts: Date.now() }; if (shot) rdoc.ss = shot; await S.db.collection('soloReports').add(rdoc); try { await S.db.collection('soloMatches').doc(m.id).update({ rp: Date.now() }); } catch (e2) { console.error(e2); } toast('স্কোর জমা হয়েছে — অ্যাডমিন যাচাই করবে ✅'); form.hidden = true; } catch (e) { console.error(e); toast('জমা হয়নি, আবার চেষ্টা করুন'); }
       go.disabled = false;
     } }, S.canWrite ? 'সেভ' : 'জমা দিন');
-    form.append(h('div', { class: 'sc-2' }, a, b), m.stage !== 'grp' ? pw : '', note, go); tk.append(form);
+    form.append(h('div', { class: 'sc-2' }, a, b), m.stage !== 'grp' && !m.leg ? pw : '', note, go); tk.append(form);
     return tk;
   }
   /* ---- admin ---- */
   function scCreate() {
     var f = { n: h('input', { placeholder: 'যেমন: SNB Solo Cup S1', maxlength: 40 }), season: h('input', { value: String(new Date().getFullYear()), inputmode: 'numeric' }), cap: h('select', null, [8, 12, 16, 24, 32, 40, 48, 64, 80].map(function (x) { return h('option', { value: x, selected: x === 16 }, bn(x) + ' জন'); })),
-      fmt: h('select', null, h('option', { value: 'grp' }, 'গ্রুপ পর্ব + নকআউট'), h('option', { value: 'ko' }, 'সরাসরি নকআউট (BYE সহ)')), fee: h('input', { type: 'number', inputmode: 'numeric', placeholder: '০ = ফ্রি', value: '0' }),
+      fmt: h('select', null, h('option', { value: 'grp' }, 'গ্রুপ পর্ব + নকআউট'), h('option', { value: 'ko' }, 'সরাসরি নকআউট (BYE সহ)'), h('option', { value: 'duel' }, '২ লেগ নকআউট (হোম/অ্যাওয়ে) + পেনাল্টি + প্লে-ইন')), fee: h('input', { type: 'number', inputmode: 'numeric', placeholder: '০ = ফ্রি', value: '0' }),
       prize: h('input', { placeholder: 'প্রাইজ (ঐচ্ছিক)', maxlength: 60 }), grp: h('input', { type: 'url', placeholder: 'https://facebook.com/groups/…', maxlength: 200 }), start: h('input', { placeholder: 'শুরুর তারিখ (যেমন ১২ ডিসেম্বর)', maxlength: 40 }), close: h('input', { type: 'datetime-local' }),
       rules: h('textarea', { rows: 5, placeholder: 'নিয়মকানুন (ম্যাচের সময়, ওয়াকওভার, স্ক্রিনশট…)' }) };
     f.rules.value = '১) ম্যাচ ডে-র মধ্যে ম্যাচ শেষ করতে হবে।\n২) ম্যাচ শেষে দুজনেই স্কোর ও স্ক্রিনশট জানাবেন।\n৩) ৩০ মিনিটে প্রতিপক্ষ না এলে ওয়াকওভার।\n৪) অ্যাডমিনের সিদ্ধান্তই চূড়ান্ত।';
@@ -6330,7 +6346,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
         Object.keys(SC.draw.groups).forEach(function (g) { pv.append(h('div', { class: 'sc-pvg' }, h('b', null, 'গ্রুপ ' + g), SC.draw.groups[g].map(function (id) { return h('span', { class: 'cp' }, scNm(t, id)); }))); });
         pv.append(h('p', { class: 'muted small' }, 'রেটিং অনুযায়ী ' + bn(SC.draw.pots.length) + 'টি পট — প্রতি গ্রুপে প্রতি পট থেকে একজন করে।'));
       } else {
-        var o = scKoDocs(t, SC.draw.ko, 0); o.forEach(function (x) { pv.append(h('div', { class: 'sc-pvg' }, h('b', null, 'ম্যাচ ' + bn(x.d.idx)), h('span', { class: 'cp' }, scNm(t, x.d.a)), h('span', null, 'vs'), h('span', { class: 'cp' }, x.d.b ? scNm(t, x.d.b) : 'BYE'))); });
+        var o = scIsDuel(t) ? scDrawDocs(t, SC.draw.ko) : scKoDocs(t, SC.draw.ko, 0); o.forEach(function (x) { pv.append(h('div', { class: 'sc-pvg' }, h('b', null, 'ম্যাচ ' + bn(x.d.idx)), h('span', { class: 'cp' }, scNm(t, x.d.a)), h('span', null, 'vs'), h('span', { class: 'cp' }, x.d.b ? scNm(t, x.d.b) : 'BYE'))); });
       }
       if (SC.auto) { SC.auto = 0; var dd = SC.draw; setTimeout(function () { scDrawShow(t, dd); }, 120); }
       flow.append(h('button', { class: 'btn block sc-live', onclick: function () { scDrawShow(t, SC.draw); } }, '🎬 লাইভ ড্র শো দেখান'), pv, h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: function () { SC.draw = t.fmt === 'grp' ? scGroupDraw(t) : { ko: scKoSeeds(t, false) }; SC.auto = 1; renderView(); } }, '🎲 আবার ড্র'),
@@ -6348,7 +6364,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       var rs = h('section', { class: 'home-panel sc-adm' }, h('h3', null, '📣 জমা পড়া স্কোর (' + bn(reps.length) + ')'));
       reps.slice(0, 20).forEach(function (r) {
         var m = SC.matches.filter(function (x) { return x.id === r.mid; })[0]; if (!m) return;
-        rs.append(h('div', { class: 'sc-rr' }, h('div', { class: 'grow' }, h('b', null, scNm(t, m.a) + ' ' + bn(+r.as) + ' – ' + bn(+r.bs) + ' ' + scNm(t, m.b)), h('small', null, (r.by ? 'পাঠিয়েছে: ' + scNm(t, r.by) + ' · ' : '') + (r.note || '') + (scDone(m) ? ' · ⚠️ ম্যাচ ইতিমধ্যে শেষ' : ''))), r.ss ? h('img', { class: 'sc-ssth', src: r.ss, alt: 'স্ক্রিনশট', onclick: function () { scLightbox(r.ss); } }) : null,
+        rs.append(h('div', { class: 'sc-rr' }, h('div', { class: 'grow' }, h('b', null, scNm(t, m.a) + ' ' + bn(+r.as) + ' – ' + bn(+r.bs) + ' ' + scNm(t, m.b)), h('small', null, (m.leg ? scStL(m.stage) + ' · ' + (m.leg === 3 ? 'পেনাল্টি ডিসাইডার' : 'লেগ ' + bn(m.leg)) + ' · ' : '') + (r.by ? 'পাঠিয়েছে: ' + scNm(t, r.by) + ' · ' : '') + (r.note || '') + (scDone(m) ? ' · ⚠️ ম্যাচ ইতিমধ্যে শেষ' : ''))), r.ss ? h('img', { class: 'sc-ssth', src: r.ss, alt: 'স্ক্রিনশট', onclick: function () { scLightbox(r.ss); } }) : null,
           h('button', { class: 'btn sm', onclick: async function () { var ok = await scSaveResult(t, m, +r.as, +r.bs, r.pw || ''); if (ok) S.db.collection('soloReports').doc(r.id).delete().catch(function () { }); } }, '✓ প্রয়োগ'),
           h('button', { class: 'btn ghost sm', onclick: function () { S.db.collection('soloReports').doc(r.id).delete().then(function () { return S.db.collection('soloMatches').doc(r.mid).set({ rp: null }, { merge: true }); }).catch(writeFail); } }, '✕')));
       });
@@ -6383,9 +6399,10 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     /* settings */
     var set = h('section', { class: 'home-panel sc-adm' }, h('h3', null, icoEl('menu', 20), 'সেটিংস'));
     var fee = h('input', { type: 'number', value: t.fee || 0 }), gu = h('input', { type: 'url', value: t.groupUrl || '' }), pr = h('input', { value: t.prize || '' }), st = h('input', { value: t.startAt || '' }), rl = h('textarea', { rows: 4 }); rl.value = t.rules || '';
+    var fmS = h('select', null, [['grp', 'গ্রুপ পর্ব + নকআউট'], ['ko', 'সরাসরি নকআউট (BYE সহ)'], ['duel', '২ লেগ নকআউট (হোম/অ্যাওয়ে) + পেনাল্টি + প্লে-ইন']].map(function (x) { return h('option', { value: x[0], selected: x[0] === (t.fmt || 'grp') }, x[1]); }));
     var gs = h('select', null, [3, 4, 5, 6, 8, 10].map(function (x) { return h('option', { value: x, selected: x === (+t.gsize || 4) }, 'গ্রুপে ' + bn(x) + ' জন'); }));
-    set.append(scField('এন্ট্রি ফি', fee), scField('প্রাইজ', pr), scField('Facebook গ্রুপ লিংক', gu), scField('শুরুর তারিখ', st), t.fmt === 'grp' && t.status === 'reg' ? scField('গ্রুপ সাইজ', gs) : '', scField('নিয়মকানুন', rl),
-      h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: function () { S.db.collection('soloTours').doc(t.id).set({ fee: +fee.value || 0, prize: pr.value.trim(), groupUrl: gu.value.trim(), startAt: st.value.trim(), rules: rl.value.trim().slice(0, 3000), gsize: +gs.value || 4 }, { merge: true }).then(function () { toast('সেভ হয়েছে ✅'); }).catch(writeFail); } }, 'সেভ'),
+    set.append(scField('এন্ট্রি ফি', fee), scField('প্রাইজ', pr), scField('Facebook গ্রুপ লিংক', gu), scField('শুরুর তারিখ', st), t.status === 'reg' ? scField('ফরম্যাট', fmS) : '', t.fmt === 'grp' && t.status === 'reg' ? scField('গ্রুপ সাইজ', gs) : '', scField('নিয়মকানুন', rl),
+      h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: function () { S.db.collection('soloTours').doc(t.id).set({ fee: +fee.value || 0, prize: pr.value.trim(), groupUrl: gu.value.trim(), startAt: st.value.trim(), rules: rl.value.trim().slice(0, 3000), gsize: +gs.value || 4, fmt: t.status === 'reg' ? fmS.value : (t.fmt || 'grp') }, { merge: true }).then(function () { toast('সেভ হয়েছে ✅'); }).catch(writeFail); } }, 'সেভ'),
         h('button', { class: 'btn ghost sm', onclick: function () { if (confirm('পুরো টুর্নামেন্ট, ম্যাচ ও রেজিস্ট্রেশন মুছে যাবে। নিশ্চিত?')) scDelete(t); } }, '🗑 টুর্নামেন্ট মুছুন')));
     w.append(set);
     var rules = h('details', { class: 'home-panel sc-adm' }, h('summary', null, '🔐 Firestore রুলস (পুরোটা)'), h('p', { class: 'muted small' }, 'নিচের “কপি করুন” চাপুন, Firebase Console → Firestore → Rules-এ আগের সব মুছে পেস্ট করে Publish দিন। এতে আগের সব রুল + Solo Cup-এর রুল আছে।'), h('pre', { class: 'sc-pre' }, SC_RULES),
@@ -6401,14 +6418,14 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     var old = document.getElementById('scDr'); if (old) old.remove();
     var skip = false, closed = false, grp = t.fmt === 'grp';
     var ov = h('div', { id: 'scDr', class: 'sc-dr', role: 'dialog', 'aria-label': 'লাইভ ড্র' });
-    var title = h('div', { class: 'sc-dr-t' }, h('small', null, 'SNB SOLO CUP' + (t.season ? ' · ' + t.season : '')), h('b', null, grp ? 'গ্রুপ ড্র' : 'নকআউট ড্র')), pot = h('div', { class: 'sc-dr-pot' }, 'প্রস্তুত…');
+    var title = h('div', { class: 'sc-dr-t' }, h('small', null, 'SNB SOLO CUP' + (t.season ? ' · ' + t.season : '')), h('b', null, grp ? 'গ্রুপ ড্র' : scIsDuel(t) ? 'রাউন্ড ১ ড্র' : 'নকআউট ড্র')), pot = h('div', { class: 'sc-dr-pot' }, 'প্রস্তুত…');
     var reel = h('div', { class: 'sc-reel' }), reelAv = h('span', { class: 'sc-reel-av' }), reelNm = h('b', null, '—'); reel.append(reelAv, reelNm);
     var board = h('div', { class: 'sc-dr-board' }), btns = h('div', { class: 'sc-dr-btns' });
     var skipB = h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { skip = true; } }, 'স্কিপ ⏭'), closeB = h('button', { type: 'button', class: 'sc-dr-x', 'aria-label': 'বন্ধ', onclick: function () { closed = true; skip = true; ov.remove(); document.body.classList.remove('sc-lock'); } }, '✕');
     btns.append(skipB); ov.append(closeB, title, pot, reel, board, btns); document.body.append(ov); document.body.classList.add('sc-lock');
     var slotOf = {};
     if (grp) { Object.keys(d.groups).forEach(function (g) { var c = h('div', { class: 'sc-dg' }, h('div', { class: 'sc-dg-h' }, h('i', null, g), 'গ্রুপ ' + g)); var n = d.groups[g].length; for (var i = 0; i < n; i++) { var s = h('div', { class: 'sc-dg-s' }, '?'); c.append(s); (slotOf[g] = slotOf[g] || []).push(s); } board.append(c); }); }
-    else { var docs = scKoDocs(t, d.ko, 0); docs.forEach(function (x) { var c = h('div', { class: 'sc-dm' }, h('em', null, 'ম্যাচ ' + bn(x.d.idx)), h('span', null, '?'), h('i', null, 'VS'), h('span', null, '?')); board.append(c); slotOf[x.d.idx] = c; }); }
+    else { var docs = scIsDuel(t) ? scDrawDocs(t, d.ko) : scKoDocs(t, d.ko, 0); docs.forEach(function (x) { var c = h('div', { class: 'sc-dm' }, h('em', null, 'ম্যাচ ' + bn(x.d.idx)), h('span', null, '?'), h('i', null, 'VS'), h('span', null, '?')); board.append(c); slotOf[x.d.idx] = c; }); }
     scSfx('welcome'); await scSleep(900);
     async function spin(cands, final) {
       var names = cands.map(function (id) { return scNm(t, id); }), fin = scNm(t, final);
@@ -6426,7 +6443,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
         var card = slot && slot.parentNode; if (card) { card.classList.add('hit'); setTimeout(function (c) { c.classList.remove('hit'); }.bind(null, card), 500); }
       }
     } else {
-      var docs2 = scKoDocs(t, d.ko, 0), pool = d.ko.slice();
+      var docs2 = scIsDuel(t) ? scDrawDocs(t, d.ko) : scKoDocs(t, d.ko, 0), pool = d.ko.slice();
       for (var m = 0; m < docs2.length && !closed; m++) {
         var x2 = docs2[m], c2 = slotOf[x2.d.idx], sp = c2.querySelectorAll('span');
         pot.textContent = 'ম্যাচ ' + bn(x2.d.idx) + ' · প্রতিপক্ষ নির্ধারণ';
@@ -6453,6 +6470,10 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       if (t.fmt === 'grp') {
         Object.keys(d.groups).forEach(function (g, gi) { scRR(d.groups[g]).forEach(function (rd, ri) { rd.forEach(function (p, pi) { b.set(S.db.collection('soloMatches').doc(), { tid: t.id, stage: 'grp', grp: g, md: ri + 1, a: p[0], b: p[1], as: null, bs: null, st: 'pending', ts: now + ri * 100 + gi * 10 + pi }); n++; }); }); });
         b.set(S.db.collection('soloTours').doc(t.id), { status: 'group', groups: d.groups }, { merge: true });
+      } else if (scIsDuel(t)) {
+        var fr = scDuelFirst(t, d.ko);
+        fr.ties.forEach(function (x) { scLegDocs(t, fr.stage, x.idx, x.a, x.b, now).forEach(function (y) { b.set(S.db.collection('soloMatches').doc(y.id), y.d); n++; }); });
+        b.set(S.db.collection('soloTours').doc(t.id), { status: 'ko', duelSeed: fr.seed || null }, { merge: true });
       } else {
         scKoDocs(t, d.ko, now).forEach(function (x) { b.set(S.db.collection('soloMatches').doc(x.id), x.d); n++; });
         b.set(S.db.collection('soloTours').doc(t.id), { status: 'ko' }, { merge: true });
@@ -6489,6 +6510,190 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (F.runner) { x.fillText('🥈 রানার্স-আপ: ' + F.runner, W / 2, y); y += 62; } if (F.third) { x.fillText('🥉 তৃতীয়: ' + F.third, W / 2, y); y += 62; } if (F.prize) { x.fillStyle = G; x.fillText('🏆 ' + F.prize, W / 2, y); }
     x.fillStyle = G; x.globalAlpha = 0.85; x.font = '600 24px ' + NUM; LS(4); x.fillText('SNB-PLAYERS-PERFORMANCE-TRACKING.PAGES.DEV', W / 2, H - 70); LS(0);
     return new Promise(function (res) { cv.toBlob(res, 'image/png'); });
+  }
+  /* ===== ডুয়েল ফরম্যাট: ২ লেগ (হোম/অ্যাওয়ে) + পেনাল্টি ডিসাইডার + প্লে-ইন ===== */
+  var SC_DUS = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8', 'xp', 'xr128', 'xr64', 'xr32', 'xr16', 'xq', 'xs', 'xf'];
+  var SC_DSZ = { 128: 'xr128', 64: 'xr64', 32: 'xr32', 16: 'xr16', 8: 'xq', 4: 'xs', 2: 'xf' };
+  ['১', '২', '৩', '৪', '৫', '৬', '৭', '৮'].forEach(function (d, i) { SC_ST['x' + (i + 1)] = 'রাউন্ড ' + d; });
+  SC_ST.xp = 'প্লে-ইন'; SC_ST.xr128 = 'রাউন্ড অব ১২৮'; SC_ST.xr64 = 'রাউন্ড অব ৬৪'; SC_ST.xr32 = 'রাউন্ড অব ৩২'; SC_ST.xr16 = 'রাউন্ড অব ১৬'; SC_ST.xq = 'কোয়ার্টার ফাইনাল'; SC_ST.xs = 'সেমিফাইনাল'; SC_ST.xf = 'ফাইনাল';
+  function scStL(st) { return SC_ST[st] || st; }
+  function scIsDuel(t) { return !!t && t.fmt === 'duel'; }
+  function scPow2(n) { return n > 1 && (n & (n - 1)) === 0; }
+  function scHash(s) { var x = 7; s = String(s); for (var i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) % 1000003; return x; }
+  /* n জন থেকে ধাপে ধাপে ফাইনাল পর্যন্ত রাউন্ডের তালিকা। জোড় সংখ্যা → অর্ধেক; বিজোড় → প্লে-ইন (সেরা কয়েকজন সরাসরি, বাকিরা প্লে-ইন) */
+  function scDuelPlan(n) {
+    var seq = [], k = 1; n = Math.max(2, n | 0);
+    while (n > 1) {
+      if (scPow2(n)) { seq.push({ stage: SC_DSZ[n] || ('xr' + n), ties: n / 2, kind: 'br', n: n }); n /= 2; }
+      else if (n % 2 === 0) { seq.push({ stage: 'x' + k, ties: n / 2, kind: 'rd', n: n }); k++; n /= 2; }
+      else { var P = 1; while (P * 2 < n) P *= 2; seq.push({ stage: 'xp', ties: n - P, kind: 'pi', n: n, P: P, byes: 2 * P - n }); n = P; }
+    }
+    return seq;
+  }
+  function scTieId(t, st, idx) { return t.id + '_' + st + idx; }
+  function scLegId(t, st, idx, leg) { return scTieId(t, st, idx) + '_l' + leg; }
+  function scLegDocs(t, st, idx, a, b, now) {
+    var base = { tid: t.id, stage: st, idx: idx, a: a, b: b, as: null, bs: null, st: 'pending', ts: now + idx };
+    return [{ id: scLegId(t, st, idx, 1), d: Object.assign({}, base, { leg: 1 }) }, { id: scLegId(t, st, idx, 2), d: Object.assign({}, base, { leg: 2, a: b, b: a, ts: now + idx + 1 }) }];
+  }
+  /* একটা টাই (২ লেগ + দরকার হলে ডিসাইডার) এর ফল */
+  function scTie(t, by, st, idx) {
+    var l1 = by[scLegId(t, st, idx, 1)], l2 = by[scLegId(t, st, idx, 2)], l3 = by[scLegId(t, st, idx, 3)];
+    var r = { l1: l1 || null, l2: l2 || null, l3: l3 || null, a: l1 ? l1.a : null, b: l1 ? l1.b : null, wa: 0, wb: 0, ga: 0, gb: 0, w: null, l: null, need3: false, legs: 0 };
+    if (!l1) return r;
+    [l1, l2].forEach(function (m) {
+      if (!m || !scDone(m)) return; r.legs++;
+      var x = +m.as, y = +m.bs, ia = m.a === r.a, gA = ia ? x : y, gB = ia ? y : x; r.ga += gA; r.gb += gB;
+      if (gA > gB) r.wa++; else if (gB > gA) r.wb++;
+    });
+    if (r.legs === 2) {
+      if (r.wa > r.wb) r.w = r.a; else if (r.wb > r.wa) r.w = r.b;
+      else { r.need3 = true; if (l3 && scDone(l3)) r.w = scWin(l3); }
+    }
+    if (r.w) r.l = r.w === r.a ? r.b : r.a;
+    return r;
+  }
+  /* সামগ্রিক পারফরম্যান্স র‍্যাংক: পয়েন্ট (জয় ৩, ড্র ১) → গোল ব্যবধান → করা গোল → কম খাওয়া গোল → কম পেনাল্টি লাগা → নির্ধারিত ক্রম */
+  function scRankRows(t, ms, stages) {
+    var r = {};
+    (t.parts || []).forEach(function (p) { r[p.id] = { id: p.id, n: p.n, p: 0, w: 0, d: 0, l: 0, f: 0, a: 0, pts: 0, pk: 0, pkw: 0 }; });
+    ms.forEach(function (m) {
+      if (!scDone(m) || m.bye) return; if (stages && stages.indexOf(m.stage) < 0) return;
+      var A = r[m.a], B = r[m.b]; if (!A || !B) return; var x = +m.as, y = +m.bs;
+      if (m.leg === 3) { A.pk++; B.pk++; if (x > y) A.pkw++; else if (y > x) B.pkw++; return; }
+      A.p++; B.p++; A.f += x; A.a += y; B.f += y; B.a += x;
+      if (x > y) { A.w++; B.l++; A.pts += 3; } else if (y > x) { B.w++; A.l++; B.pts += 3; } else { A.d++; B.d++; A.pts++; B.pts++; }
+    });
+    return Object.keys(r).map(function (k) { r[k].gd = r[k].f - r[k].a; return r[k]; }).sort(function (x, y) { return y.pts - x.pts || y.gd - x.gd || y.f - x.f || x.a - y.a || x.pk - y.pk || scHash(x.id) - scHash(y.id); });
+  }
+  /* প্রথম রাউন্ডের টাই বানানো (র‍্যান্ডম ক্রমে পরপর জোড়া) */
+  function scDuelFirst(t, order) {
+    var n = order.length, plan = scDuelPlan(n), f = plan[0], ties = [], seed = null, k;
+    if (f.kind === 'pi') { seed = { order: order.slice(), n: n, P: f.P, byes: f.byes }; for (k = 1; k <= f.ties; k++) ties.push({ idx: k, a: order[f.byes + k - 1], b: order[n - k] }); }
+    else for (k = 1; k <= f.ties; k++) ties.push({ idx: k, a: order[2 * k - 2], b: order[2 * k - 1] });
+    return { stage: f.stage, ties: ties, seed: seed };
+  }
+  function scDrawDocs(t, order) { return scDuelFirst(t, order).ties.map(function (x) { return { d: { idx: x.idx, a: x.a, b: x.b } }; }); }
+  async function scDuelReconcile(t) {
+    var by = {}, now = Date.now(), batch = S.db.batch(), dirty = false;
+    SC.matches.forEach(function (m) { if (m.leg) by[m.id] = m; });
+    var put = function (id, d) { if (by[id]) return; by[id] = d; batch.set(S.db.collection('soloMatches').doc(id), d); dirty = true; };
+    var putTie = function (st, idx, a, b) { scLegDocs(t, st, idx, a, b, now).forEach(function (x) { put(x.id, x.d); }); };
+    var tieOf = function (st, idx) { return scTie(t, by, st, idx); };
+    var plan = scDuelPlan((t.parts || []).length), i, j;
+    plan.forEach(function (pl) { for (var q = 1; q <= pl.ties; q++) { var r = tieOf(pl.stage, q); if (r.need3 && !r.l3) put(scLegId(t, pl.stage, q, 3), { tid: t.id, stage: pl.stage, idx: q, leg: 3, pen: true, a: r.a, b: r.b, as: null, bs: null, st: 'pending', ts: now + q + 2 }); } });
+    for (i = 0; i < plan.length - 1; i++) {
+      var cur = plan[i], nx = plan[i + 1];
+      if (cur.kind !== 'pi' && nx.kind !== 'pi') {
+        for (j = 1; j <= nx.ties; j++) { var r1 = tieOf(cur.stage, 2 * j - 1), r2 = tieOf(cur.stage, 2 * j); if (r1.w && r2.w) putTie(nx.stage, j, r1.w, r2.w); }
+      } else if (nx.kind === 'pi') {
+        var ws = [], ok = true;
+        for (j = 1; j <= cur.ties; j++) { var rr = tieOf(cur.stage, j); if (!rr.w) { ok = false; break; } ws.push(rr.w); }
+        if (!ok) continue;
+        var seed = t.duelSeed && t.duelSeed.n === nx.n ? t.duelSeed : null;
+        if (!seed) {
+          var sts = plan.slice(0, i + 1).map(function (x) { return x.stage; });
+          var order = scRankRows(t, SC.matches, sts).filter(function (x) { return ws.indexOf(x.id) >= 0; }).map(function (x) { return x.id; });
+          seed = { order: order, n: nx.n, P: nx.P, byes: nx.byes };
+          batch.set(S.db.collection('soloTours').doc(t.id), { duelSeed: seed }, { merge: true }); dirty = true;
+        }
+        for (j = 1; j <= nx.ties; j++) putTie('xp', j, seed.order[seed.byes + j - 1], seed.order[seed.n - j]);
+        var br0 = plan[i + 1 + 1]; /* প্লে-ইনের পরের ব্র্যাকেট: বাই পাওয়া দুজনের টাই এখনই তৈরি */
+        if (br0) { var o0 = scBrOrder(br0.n); for (j = 1; j <= br0.ties; j++) { var s1 = o0[2 * j - 2], s2 = o0[2 * j - 1]; if (s1 <= seed.byes && s2 <= seed.byes) putTie(br0.stage, j, seed.order[s1 - 1], seed.order[s2 - 1]); } }
+      } else {
+        var sd = t.duelSeed; if (!sd) continue; var o = scBrOrder(nx.n);
+        var slot = function (s) { if (s <= sd.byes) return sd.order[s - 1]; var rp = tieOf('xp', s - sd.byes); return rp.w || null; };
+        for (j = 1; j <= nx.ties; j++) { var p1 = slot(o[2 * j - 2]), p2 = slot(o[2 * j - 1]); if (p1 && p2) putTie(nx.stage, j, p1, p2); }
+      }
+    }
+    var last = plan[plan.length - 1], fin = tieOf(last.stage, 1);
+    if (fin.w && t.status !== 'done') { batch.set(S.db.collection('soloTours').doc(t.id), { status: 'done', champ: { id: fin.w, n: scNm(t, fin.w) }, runner: { id: fin.l, n: scNm(t, fin.l) }, thirdP: null }, { merge: true }); dirty = true; }
+    if (dirty) await batch.commit();
+  }
+  /* ---- ডুয়েল: ব্র্যাকেট ভিউ ---- */
+  function scDuelMini(t, r) {
+    var el = h('div', { class: 'sc-mini sc-dm2' + (r.w ? ' d' : '') });
+    [r.a, r.b].forEach(function (id) {
+      var sc = [r.l1, r.l2].map(function (m) { return m && scDone(m) ? String(+(m.a === id ? m.as : m.bs)) : '·'; }).join(' · ');
+      var pen = r.l3 && scDone(r.l3) ? ' (' + (r.l3.a === id ? +r.l3.as : +r.l3.bs) + ')' : '';
+      el.append(h('div', { class: 'sc-r' + (r.w === id ? ' w' : '') }, h('span', null, scNm(t, id)), h('b', null, sc + pen)));
+    });
+    var note = r.w ? (r.l3 && scDone(r.l3) ? 'পেনাল্টিতে জিতেছে' : 'উত্তীর্ণ ✅') : r.need3 ? '🥅 পেনাল্টি ডিসাইডার বাকি' : r.legs === 1 ? '১ লেগ শেষ' : r.legs === 2 ? '' : 'খেলা বাকি';
+    if (note) el.append(h('div', { class: 'sc-dm2-f' }, note));
+    return el;
+  }
+  function scDuelBracket(t) {
+    var by = {}; SC.matches.forEach(function (m) { if (m.leg) by[m.id] = m; });
+    var plan = scDuelPlan((t.parts || []).length), cols = h('div', { class: 'sc-br' }), any = false, w = h('div', { class: 'stack' });
+    var sd = t.duelSeed, pi = plan.filter(function (p) { return p.kind === 'pi'; })[0];
+    if (sd && pi && sd.byes > 0) {
+      var nx = plan[plan.indexOf(pi) + 1], box = h('section', { class: 'home-panel sc-seedbox' }, h('h3', null, '🏅 ' + scStL(nx ? nx.stage : 'xf') + ' কোয়ালিফাই'));
+      box.append(h('p', { class: 'muted small' }, 'পারফরম্যান্স র‍্যাংকে সেরা ' + bn(sd.byes) + ' জন সরাসরি ' + scStL(nx ? nx.stage : 'xf') + '-এ উঠেছে; বাকি ' + bn(sd.n - sd.byes) + ' জন প্লে-ইন খেলছে।'));
+      sd.order.forEach(function (id, i) { box.append(h('div', { class: 'sc-seed' + (i < sd.byes ? ' q' : '') }, h('em', null, bn(i + 1)), h('b', null, scNm(t, id)), h('small', null, i < sd.byes ? '⭐ সরাসরি ' + scStL(nx ? nx.stage : 'xf') : '⚔️ প্লে-ইন'))); });
+      w.append(box);
+    }
+    plan.forEach(function (pl) {
+      if (!SC.matches.some(function (m) { return m.stage === pl.stage && m.leg; })) return; any = true;
+      var tl = [], dn = 0; for (var j = 1; j <= pl.ties; j++) { var r = scTie(t, by, pl.stage, j); if (r.w) dn++; if (r.l1) tl.push(r); }
+      var col = h('div', { class: 'sc-col sc-dcol' }, h('div', { class: 'sc-ct' }, scStL(pl.stage) + ' · ' + bn(dn) + '/' + bn(pl.ties)));
+      tl.forEach(function (r) { col.append(scDuelMini(t, r)); }); cols.append(col);
+    });
+    if (!any) return h('div', { class: 'home-panel' }, 'ড্র হলে ব্র্যাকেট এখানে দেখা যাবে।');
+    w.append(h('div', { class: 'sc-brw' }, cols), h('p', { class: 'muted small' }, 'প্রতি বক্সে: লেগ ১ · লেগ ২ (পেনাল্টি)। ২ লেগে বেশি জয় পেলে উত্তীর্ণ; জয় সমান হলে পেনাল্টি ডিসাইডার।'));
+    return w;
+  }
+  /* ---- স্ট্যাটস: সামগ্রিক র‍্যাংক ---- */
+  function scAliveSet(t) {
+    var by = {}, dead = {}, plan = scDuelPlan((t.parts || []).length), a = {};
+    SC.matches.forEach(function (m) { if (m.leg) by[m.id] = m; });
+    plan.forEach(function (pl) { for (var j = 1; j <= pl.ties; j++) { var r = scTie(t, by, pl.stage, j); if (r.l) dead[r.l] = 1; } });
+    (t.parts || []).forEach(function (p) { if (!dead[p.id]) a[p.id] = 1; });
+    return a;
+  }
+  function scRankView(t) {
+    var w = h('div', { class: 'stack' }), duel = scIsDuel(t), plan = scDuelPlan((t.parts || []).length), pi = plan.filter(function (p) { return p.kind === 'pi'; })[0];
+    var all = scRankRows(t, SC.matches, null).filter(function (r) { return r.p > 0; });
+    var alive = duel ? scAliveSet(t) : null, onlyAlive = duel && SC.rkAll !== true;
+    var rows = onlyAlive ? all.filter(function (r) { return alive[r.id]; }) : all, sd = t.duelSeed;
+    var nxStage = pi ? plan[plan.indexOf(pi) + 1] : null, nxL = scStL(nxStage ? nxStage.stage : 'xf');
+    var box = h('section', { class: 'gb rk' });
+    box.append(h('div', { class: 'gb-head' }, h('div', { class: 'gb-ring' }, '🏅'), h('div', { class: 'gb-title' }, 'পারফরম্যান্স র‍্যাংক'), h('p', null, 'শুধু গোল নয় — জয়, ড্র, গোল ব্যবধান সব মিলিয়ে সামগ্রিক অবস্থান')));
+    var how = h('details', { class: 'rk-how' }, h('summary', null, 'ℹ️ র‍্যাংক কীভাবে হিসাব হয়?'),
+      h('ol', null, h('li', null, h('b', null, 'পয়েন্ট'), ': প্রতি ম্যাচে জয় ৩, ড্র ১, হার ০'), h('li', null, h('b', null, 'গোল ব্যবধান'), ' (GD) = করা গোল − খাওয়া গোল'), h('li', null, h('b', null, 'করা গোল'), ' বেশি যার'), h('li', null, h('b', null, 'খাওয়া গোল'), ' কম যার'), h('li', null, 'পেনাল্টি শুটআউট কম লেগেছে যার (নিয়মিত সময়ে জেতা এগিয়ে)'), h('li', null, 'সবকিছু সমান হলে অ্যাডমিনের ড্র')),
+      h('p', { class: 'muted small' }, 'পেনাল্টি ডিসাইডারের গোল এই হিসাবে ধরা হয় না।'));
+    box.append(how);
+    if (pi) box.append(h('div', { class: 'rk-q' }, '🎯 ' + scStL(plan[plan.indexOf(pi) - 1] ? plan[plan.indexOf(pi) - 1].stage : 'x1') + ' শেষে ' + bn(pi.n) + ' জন থাকবে। র‍্যাংকে সেরা ' + bn(pi.byes) + ' জন সরাসরি ' + nxL + '-এ যাবে; বাকি ' + bn(pi.n - pi.byes) + ' জন প্লে-ইন খেলে ১ জন উঠবে।'));
+    if (duel) box.append(h('div', { class: 'sc-tabs sm' }, h('button', { type: 'button', class: !SC.rkAll ? 'on' : '', onclick: function () { SC.rkAll = false; renderView(); } }, 'টিকে আছে (' + bn(Object.keys(alive).length) + ')'), h('button', { type: 'button', class: SC.rkAll ? 'on' : '', onclick: function () { SC.rkAll = true; renderView(); } }, 'সবাই (' + bn(all.length) + ')')));
+    if (!rows.length) { box.append(h('p', { class: 'gb-empty' }, 'ম্যাচের ফল আসা শুরু হলে র‍্যাংক এখানে দেখা যাবে।')); w.append(box); return w; }
+    var tb = h('table', { class: 'sc-tb rk-tb' }, h('tr', null, ['#', 'প্লেয়ার', 'ম্যাচ', 'জয়', 'ড্র', 'হার', 'GD', 'পয়েন্ট'].map(function (x) { return h('th', null, x); })));
+    var lim = SC.rkMore ? rows.length : Math.min(rows.length, 20);
+    rows.slice(0, lim).forEach(function (r, i) {
+      var tag = '', cls = '';
+      if (sd && pi && sd.order.indexOf(r.id) >= 0) { var ix = sd.order.indexOf(r.id); if (ix < sd.byes) { tag = '⭐ সরাসরি ' + nxL; cls = 'q'; } else { tag = '⚔️ প্লে-ইন'; cls = 'pl'; } }
+      else if (duel && !sd && pi && onlyAlive && i < pi.byes && rows.length <= pi.n) { tag = '⭐ সরাসরি ' + nxL + ' (বর্তমান)'; cls = 'q'; }
+      var gd = r.gd > 0 ? '+' + bn(r.gd) : r.gd < 0 ? '−' + bn(-r.gd) : bn(0);
+      tb.append(h('tr', { class: cls }, h('td', null, bn(i + 1)), h('td', { class: 'nm' }, r.n, tag ? h('small', { class: 'rk-tag' }, tag) : (duel && !onlyAlive && !alive[r.id] ? h('small', { class: 'rk-tag out' }, 'বাদ') : null)), h('td', null, bn(r.p)), h('td', null, bn(r.w)), h('td', null, bn(r.d)), h('td', null, bn(r.l)), h('td', null, gd), h('td', { class: 'pt' }, bn(r.pts))));
+    });
+    box.append(h('div', { class: 'rk-wrap' }, tb));
+    if (rows.length > 20) box.append(h('button', { type: 'button', class: 'btn ghost sm block', style: 'margin-top:12px', onclick: function () { SC.rkMore = !SC.rkMore; renderView(); } }, SC.rkMore ? '▴ কম দেখান' : '▾ সবাইকে দেখুন (' + bn(rows.length) + ' জন)'));
+    w.append(box); return w;
+  }
+  function scStats(t) {
+    var w = h('div', { class: 'stack' }), v = SC.stv === 'rank' ? 'rank' : 'gb';
+    w.append(h('div', { class: 'sc-tabs sm' }, h('button', { type: 'button', class: v === 'gb' ? 'on' : '', onclick: function () { SC.stv = 'gb'; renderView(); } }, '⚽ Golden Boot'), h('button', { type: 'button', class: v === 'rank' ? 'on' : '', onclick: function () { SC.stv = 'rank'; renderView(); } }, '🏅 সামগ্রিক র‍্যাংক')));
+    w.append(v === 'rank' ? scRankView(t) : scGoldenBoot(t)); return w;
+  }
+  function scDuelInfo(t) {
+    var n = (t.parts || []).length || +t.cap || 0, plan = scDuelPlan(n), d = h('details', { class: 'home-panel sc-rules sc-fmt' }, h('summary', null, h('span', null, '🎯 টুর্নামেন্ট ফরম্যাট (কীভাবে চলবে)')));
+    var path = plan.map(function (p) { return bn(p.n); }).concat([bn(1)]).join(' → ');
+    var pi = plan.filter(function (p) { return p.kind === 'pi'; })[0], ul = h('ul', null,
+      h('li', null, 'র‍্যান্ডম ড্রে প্রত্যেকে ১ জন প্রতিপক্ষ পাবে। দুজন ', h('b', null, '২ ম্যাচ'), ' খেলবে: একটা হোম, একটা অ্যাওয়ে।'),
+      h('li', null, 'যে বেশি ম্যাচ জিতবে সে পরের রাউন্ডে উঠবে (২-০, অথবা ১ জয় + ১ ড্র)।'),
+      h('li', null, 'দুজনের জয় সমান হলে (১-১ বা ২ ড্র) ', h('b', null, '৩য় ম্যাচ = পেনাল্টি শুটআউট'), '; জয়ী সরাসরি পরের রাউন্ডে।'),
+      h('li', null, 'প্রতি রাউন্ডে প্রত্যেকে শুধু একটাই টাই (২ লেগ) খেলবে।'));
+    d.append(ul, h('p', { class: 'muted small' }, 'রাউন্ডের ধাপ: ' + path + ' জন'));
+    if (pi) d.append(h('p', null, h('b', null, 'প্লে-ইন: '), bn(pi.n) + ' জন থাকলে সবার পারফরম্যান্স র‍্যাংক হবে (পয়েন্ট → গোল ব্যবধান → করা গোল)। সেরা ' + bn(pi.byes) + ' জন সরাসরি ' + scStL(plan[plan.indexOf(pi) + 1] ? plan[plan.indexOf(pi) + 1].stage : 'xf') + '-এ যাবে, নিচের ' + bn(pi.n - pi.byes) + ' জন প্লে-ইন খেলবে — এটাই ভালো খেলার পুরস্কার। র‍্যাংক দেখুন: স্ট্যাটস → সামগ্রিক র‍্যাংক।'));
+    return d;
   }
   /* ===== SNB Solo Cup END ===== */
 
