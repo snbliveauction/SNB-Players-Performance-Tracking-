@@ -5704,7 +5704,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
   function scNorm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
   function scId() { return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
   /* ---- শেয়ারযোগ্য লিংক: #solo-rules (নিয়মকানুন) ও #solo-overview (কনফার্মড প্লেয়ার + User ID/Device) ---- */
-  function scLink(k) { return location.href.split('#')[0] + '#solo-' + k; }
+  function scLink(k) { return location.origin + '/solo/' + k + '/'; }
   function scCopyLink(k, ev) {
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
     var u = scLink(k), ok = function () { toast('লিংক কপি হয়েছে ✅ — ম্যাচ গ্রুপে পেস্ট করুন'); haptic(10); };
