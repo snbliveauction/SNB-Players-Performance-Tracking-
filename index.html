@@ -6361,7 +6361,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     var shot = '', fin = h('input', { type: 'file', accept: 'image/*', hidden: true }), sp = h('button', { type: 'button', class: 'sc-shot' }, h('span', null, '📷 স্কোরের স্ক্রিনশট দিন (ঐচ্ছিক)'));
     fin.onchange = async function () { var f = fin.files && fin.files[0]; if (!f) return; try { shot = await scShot(f); sp.className = 'sc-shot has'; sp.replaceChildren(h('img', { src: shot, alt: '' }), h('span', null, '✕ সরান')); } catch (e) { toast('ছবি ছোট করা যায়নি, অন্য স্ক্রিনশট দিন'); } };
     sp.onclick = function () { if (shot) { shot = ''; fin.value = ''; sp.className = 'sc-shot'; sp.replaceChildren(h('span', null, '📷 স্কোরের স্ক্রিনশট দিন (ঐচ্ছিক)')); } else fin.click(); };
-    var note = S.canWrite ? h('input', { hidden: true }) : h('div', null, sp, fin);
+    var note = h('input', { hidden: true });
     var go = h('button', { type: 'button', class: 'btn sm', onclick: async function () {
       var x = parseInt(a.value, 10), y = parseInt(b.value, 10); if (isNaN(x) || isNaN(y) || x < 0 || y < 0) { toast('দুই পাশের স্কোর দিন'); return; }
       go.disabled = true;
