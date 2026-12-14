@@ -6372,7 +6372,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
           await S.db.collection('soloMatches').doc(m.id).update({ as: x, bs: y, st: 'done', dt: Date.now(), pw: null });
           try { var adoc = { tid: t.id, mid: m.id, as: x, bs: y, pw: '', by: SC.meId || '', note: 'অটো', auto: true, ts: Date.now() }; if (shot) adoc.ss = shot; await S.db.collection('soloReports').add(adoc); } catch (e3) { console.error(e3); }
           toast('স্কোর সেভ হয়েছে ✅'); form.hidden = true;
-        } catch (e) { console.error(e); toast('এই ম্যাচের স্কোর আগেই জমা হয়ে গেছে। ভুল থাকলে অ্যাডমিনকে জানান'); }
+        } catch (e) { console.error(e); var done0 = SC.matches.filter(function (z) { return z.id === m.id; })[0]; toast(done0 && scDone(done0) ? 'এই ম্যাচের স্কোর আগেই জমা হয়ে গেছে। ভুল থাকলে অ্যাডমিনকে জানান' : 'সেভ হয়নি — Firestore রুলস আপডেট হয়নি (' + ((e && e.code) || 'error') + '), অ্যাডমিনকে জানান'); }
         go.disabled = false; return;
       }
       try { var rdoc = { tid: t.id, mid: m.id, as: x, bs: y, pw: pw.value || '', by: SC.meId || '', note: '', ts: Date.now() }; if (shot) rdoc.ss = shot; await S.db.collection('soloReports').add(rdoc); try { await S.db.collection('soloMatches').doc(m.id).update({ rp: Date.now() }); } catch (e2) { console.error(e2); } toast('ডিসাইডারের স্কোর জমা হয়েছে — অ্যাডমিন অনুমোদন করবে ✅'); form.hidden = true; } catch (e) { console.error(e); toast('জমা হয়নি, আবার চেষ্টা করুন'); }
@@ -6427,7 +6427,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (scIsDuel(t)) {
       var dn3 = scDeciderNeeded(t);
       if (dn3.length) {
-        var dsec = h('section', { class: 'home-panel sc-adm' }, h('h3', null, '🥅 ৩য় ম্যাচ (ডিসাইডার) অনুমোদন (' + bn(dn3.length) + ')'), h('p', { class: 'muted small' }, 'দুই লেগে ১–১ জয় হয়েছে। অনুমোদন দিলে প্লেয়াররা ৩য় ম্যাচ খেলে স্কোর দিতে পারবে।'));
+        var dsec = h('section', { class: 'home-panel sc-adm' }, h('h3', null, '🥅 ৩য় ম্যাচ (ডিসাইডার) অনুমোদন (' + bn(dn3.length) + ')'), h('p', { class: 'muted small' }, 'দুই লেগে ১–১ জয় হয়েছে। সাধারণত নিজে চালু হয়; না হলে এখানে চাপুন।'));
         dn3.forEach(function (x) { dsec.append(h('div', { class: 'sc-rr' }, h('div', { class: 'grow' }, h('b', null, scNm(t, x.a) + ' vs ' + scNm(t, x.b)), h('small', null, scStL(x.stage))), h('button', { class: 'btn sm', onclick: function () { scApproveDecider(t, x); } }, '✓ অনুমোদন'))); });
         w.append(dsec);
       }
@@ -6654,7 +6654,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     var by = {}, now = Date.now(), batch = S.db.batch(), dirty = false;
     SC.matches.forEach(function (m) { if (m.leg) by[m.id] = m; });
     var plan = scDuelPlan((t.parts || []).length);
-    plan.forEach(function (pl) { for (var q = 1; q <= pl.ties; q++) { var r = scTie(t, by, pl.stage, q), id3 = scLegId(t, pl.stage, q, 3);  } });
+    plan.forEach(function (pl) { for (var q = 1; q <= pl.ties; q++) { var r = scTie(t, by, pl.stage, q), id3 = scLegId(t, pl.stage, q, 3); if (r.need3 && !r.l3 && !by[id3]) { var d3 = { tid: t.id, stage: pl.stage, idx: q, leg: 3, pen: true, a: r.a, b: r.b, as: null, bs: null, st: 'pending', ts: now + q + 2 }; by[id3] = d3; batch.set(S.db.collection('soloMatches').doc(id3), d3); dirty = true; } } });
     var last = plan[plan.length - 1], fin = scTie(t, by, last.stage, 1);
     if (fin.w && t.status !== 'done') { batch.set(S.db.collection('soloTours').doc(t.id), { status: 'done', champ: { id: fin.w, n: scNm(t, fin.w) }, runner: { id: fin.l, n: scNm(t, fin.l) }, thirdP: null }, { merge: true }); dirty = true; }
     if (dirty) await batch.commit();
@@ -6667,7 +6667,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       var pen = r.l3 && scDone(r.l3) ? ' (' + (r.l3.a === id ? +r.l3.as : +r.l3.bs) + ')' : '';
       el.append(h('div', { class: 'sc-r' + (r.w === id ? ' w' : '') }, h('span', null, scNm(t, id)), h('b', null, sc + pen)));
     });
-    var note = r.w ? (r.l3 && scDone(r.l3) ? 'পেনাল্টিতে জিতেছে' : 'উত্তীর্ণ ✅') : r.need3 ? (r.l3 ? '🥅 পেনাল্টি ডিসাইডার বাকি' : '🥅 ১–১ — ৩য় ম্যাচ অ্যাডমিন অনুমোদনের অপেক্ষায়') : r.legs === 1 ? '১ লেগ শেষ' : r.legs === 2 ? '' : 'খেলা বাকি';
+    var note = r.w ? (r.l3 && scDone(r.l3) ? 'পেনাল্টিতে জিতেছে' : 'উত্তীর্ণ ✅') : r.need3 ? (r.l3 ? '🥅 পেনাল্টি ডিসাইডার বাকি' : '🥅 ১–১ — ৩য় ম্যাচ চালু হচ্ছে') : r.legs === 1 ? '১ লেগ শেষ' : r.legs === 2 ? '' : 'খেলা বাকি';
     if (note) el.append(h('div', { class: 'sc-dm2-f' }, note));
     return el;
   }
