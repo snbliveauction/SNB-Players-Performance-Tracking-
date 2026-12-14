@@ -1203,6 +1203,8 @@ body { background-image: radial-gradient(900px 500px at 85% -10%, rgba(231,194,1
 .gb-rn { flex:1; min-width:0; display:grid; gap:6px; } .gb-rn b { font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .gb-bar { height:5px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; } .gb-bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#B88A2A,#F6DD8E); }
 .gb-row strong { font:400 26px/1 "Anton","Barlow Condensed",sans-serif; color:#F6DD8E; }
+.gb-av { margin-top:14px; border-radius:50%; padding:3px; background:linear-gradient(135deg,#FFF1C2,#B88A2A); box-shadow:0 6px 18px rgba(0,0,0,.45); line-height:0; } .gb-pod.p2 .gb-av { background:linear-gradient(135deg,#eef2f6,#8b97a6); } .gb-pod.p3 .gb-av { background:linear-gradient(135deg,#f0b88a,#a8643a); }
+.gb-av > *, .gb-ra > * { border-radius:50% !important; display:block; } .gb-ra { flex:none; line-height:0; border-radius:50%; border:2px solid rgba(231,194,106,.6); }
 .gb-empty { margin:6px 0 4px; text-align:center; color:#cdbd93; font-size:14px; }
 .gb-note { margin:14px 0 0; text-align:center; font-size:11.5px; color:#8a7c58; }
 @media (prefers-reduced-motion:reduce) { .gb-pod, .gb-row, .gb-ring { animation:none; } }
@@ -5997,12 +5999,12 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     gb.append(h('div', { class: 'gb-head' }, h('div', { class: 'gb-ring' }, '⚽'), h('div', { class: 'gb-title' }, 'GOLDEN BOOT'), h('p', null, 'সেরা গোলদাতা — টুর্নামেন্টের আসল স্ট্রাইকার')));
     if (!rows.length) { gb.append(h('p', { class: 'gb-empty' }, 'ম্যাচ শুরু হলে এখানে সবচেয়ে বেশি গোলদাতাদের তালিকা দেখা যাবে।')); w.append(gb); return w; }
     var pod = h('div', { class: 'gb-pods' });
-    [[1, 'p2', '2'], [0, 'p1', '👑'], [2, 'p3', '3']].forEach(function (x) { var r = rows[x[0]]; if (!r) return; pod.append(h('div', { class: 'gb-pod ' + x[1] }, h('span', { class: 'gb-medal' }, x[2]), h('div', { class: 'gb-pn' }, r.n), h('div', { class: 'gb-pg' }, h('b', null, String(r.g)), h('small', null, 'গোল')))); });
+    [[1, 'p2', '2'], [0, 'p1', '👑'], [2, 'p3', '3']].forEach(function (x) { var r = rows[x[0]]; if (!r) return; pod.append(h('div', { class: 'gb-pod ' + x[1] }, h('span', { class: 'gb-medal' }, x[2]), h('div', { class: 'gb-av' }, scAv(r.n, x[1] === 'p1' ? 76 : 60)), h('div', { class: 'gb-pn' }, r.n), h('div', { class: 'gb-pg' }, h('b', null, String(r.g)), h('small', null, 'গোল')))); });
     gb.append(pod);
     var rest = rows.slice(3), top = rows[0].g || 1, lim = SC.gbAll ? rest.length : 7;
     if (rest.length) {
       var list = h('div', { class: 'gb-list' });
-      rest.slice(0, lim).forEach(function (r, i) { list.append(h('div', { class: 'gb-row' }, h('span', { class: 'gb-rk' }, String(i + 4)), h('div', { class: 'gb-rn' }, h('b', null, r.n), h('div', { class: 'gb-bar' }, h('i', { style: 'width:' + Math.max(6, r.g / top * 100) + '%' }))), h('strong', null, String(r.g)))); });
+      rest.slice(0, lim).forEach(function (r, i) { list.append(h('div', { class: 'gb-row' }, h('span', { class: 'gb-rk' }, String(i + 4)), h('div', { class: 'gb-ra' }, scAv(r.n, 38)), h('div', { class: 'gb-rn' }, h('b', null, r.n), h('div', { class: 'gb-bar' }, h('i', { style: 'width:' + Math.max(6, r.g / top * 100) + '%' }))), h('strong', null, String(r.g)))); });
       gb.append(list);
       if (rest.length > 7) gb.append(h('button', { type: 'button', class: 'btn ghost sm block', style: 'margin-top:12px', onclick: function () { SC.gbAll = !SC.gbAll; renderView(); } }, SC.gbAll ? '▴ কম দেখান' : '▾ সবাইকে দেখুন (' + bn(rows.length) + ' জন)'));
     }
