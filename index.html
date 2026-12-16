@@ -6047,6 +6047,8 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     return f;
   }
   /* সবচেয়ে পরিষ্কার ছবি: প্লেয়ার প্রোফাইল, রেজিস্ট্রেশনের ছবি, ছোট থাম্বনেইল — যেটা বড় সেটা */
+  /* শেষে "2" বা "M" এর মতো ছোট অংশ থাকলে আগের শব্দের সাথে জুড়ে দেয় */
+  function scWords(n) { var a = String(n).trim().split(/\s+/); while (a.length > 1 && /^(\d+|.{1,2})$/.test(a[a.length - 1])) { var t = a.pop(); a[a.length - 1] += ' ' + t; } return a; }
   var scHd = {};
   function scBestImg(name) {
     if (scHd[name]) return scHd[name];
@@ -6083,7 +6085,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
  t('1',330,y+260,300,280,HD,'rgba(231,194,106,0.2)');
  x.save();x.beginPath();x.rect(540,y,500,h);x.clip();pic(0,540,y,500,h);x.restore();
  var g=x.createLinearGradient(540,0,720,0);g.addColorStop(0,'#0b2735');g.addColorStop(1,'rgba(11,39,53,0)');x.fillStyle=g;x.fillRect(539,y,182,h);
- var p=rows[0].n.split(' '),last=p.pop();
+ var p=scWords(rows[0].n),last=p.pop();
  t('LEADER',76,y+62,300,34,N,L,'left','700 ');
  t(p.join(' ').toUpperCase(),76,y+165,480,54,HD,CR);
  t(last.toUpperCase(),76,y+265,480,104,HD,CR);
@@ -6099,7 +6101,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
   shade(cx,cy+110,170,74,'rgba(4,17,26,0.85)');x.restore();
   x.fillStyle=k<3?G:L;x.fillRect(cx,cy,6,ch);
   t(k+1,cx+22,cy+48,70,40,HD,k<3?G:L);
-  var a=q.n.split(' '),z=a.pop();
+  var a=scWords(q.n),z=a.pop();
   t(a.join(' ').toUpperCase(),cx+22,cy+84,200,22,N,CR,'left','700 ');
   t(z.toUpperCase(),cx+22,cy+116,200,32,HD,CR);
   t(q.v,cx+22,cy+160,90,44,HD,gold(cy+122,cy+160));var w=x.measureText(String(q.v)).width;
@@ -6143,7 +6145,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
   function scGoldenBoot(t) {
     var w = h('div', { class: 'stack' }), tot = {};
     (t.parts || []).forEach(function (p) { tot[p.id] = { n: p.n, g: 0, c: 0, p: 0 }; });
-    var done = SC.matches.filter(function (m) { return !m.bye && m.leg !== 3 && scDone(m); }), goals = 0;
+    var done = SC.matches.filter(function (m) { return !m.bye && scDone(m); }), goals = 0;
     done.forEach(function (m) { goals += (+m.as || 0) + (+m.bs || 0); [[m.a, +m.as, +m.bs], [m.b, +m.bs, +m.as]].forEach(function (x) { var r = tot[x[0]]; if (!r) return; r.g += x[1] || 0; r.c += x[2] || 0; r.p++; }); });
     var rows = Object.keys(tot).map(function (k) { return tot[k]; }).filter(function (r) { return r.p > 0; }).sort(function (a, b) { return b.g - a.g || a.c - b.c || a.p - b.p || a.n.localeCompare(b.n); });
     var sm = function (v, l) { return h('div', { class: 'gb-st' }, h('b', null, v), h('small', null, l)); };
@@ -6152,7 +6154,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     gb.append(h('div', { class: 'gbx-head' }, h('div', null, h('h3', null, 'GOLDEN BOOT'), h('p', null, 'SNB SOLO TOURNAMENT / TOP SCORERS')), h('img', { src: LOGO, alt: '' })));
     if (!rows.length) { gb.append(h('p', { class: 'gb-empty' }, 'ম্যাচ শুরু হলে এখানে সবচেয়ে বেশি গোলদাতাদের তালিকা দেখা যাবে।')); w.append(gb); return w; }
     var card = function (r, i) {
-      var ph = h('div', { class: 'gbx-ph' }, h('span', null, initial(r.n))), words = String(r.n).trim().split(/\s+/), last = words.pop();
+      var ph = h('div', { class: 'gbx-ph' }, h('span', null, initial(r.n))), words = scWords(r.n), last = words.pop();
       scBestImg(r.n).then(function (im) { if (im) ph.replaceChildren(h('img', { src: im.src, alt: r.n })); });
       return h('div', { class: 'gbx-card' + (i === 0 ? ' top' : i < 3 ? ' pod' : '') }, ph, h('i', null, String(i + 1)),
         h('div', { class: 'gbx-info' }, h('small', null, words.join(' ')), h('b', null, last), h('div', { class: 'gbx-g' }, h('strong', null, String(r.g)), h('span', null, 'GOALS')), h('em', null, r.p + (r.p === 1 ? ' MATCH' : ' MATCHES') + ' | ' + r.c + ' CONCEDED')));
@@ -6161,7 +6163,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     rows.slice(0, SC.gbAll ? rows.length : 10).forEach(function (r, i) { grid.append(card(r, i)); });
     gb.append(grid);
     if (rows.length > 10) gb.append(h('button', { type: 'button', class: 'btn ghost sm block', style: 'margin-top:12px', onclick: function () { SC.gbAll = !SC.gbAll; renderView(); } }, SC.gbAll ? '▴ কম দেখান' : '▾ সবাইকে দেখুন (' + bn(rows.length) + ' জন)'));
-    gb.append(h('p', { class: 'gb-note' }, 'গোল = সব ম্যাচে করা মোট গোল (পেনাল্টি শুটআউট ধরা হয়নি)'));
+    gb.append(h('p', { class: 'gb-note' }, 'গোল = সব ম্যাচে করা মোট গোল (ডিসাইডার ম্যাচের গোলসহ)'));
     gb.append(scShareBtn('📤 Golden Boot কার্ড শেয়ার করুন', function () { scShareBoard({ title: 'GOLDEN BOOT', t1: 'GOLDEN', t2: 'BOOT', icon: '⚽', sub: 'সেরা গোলদাতা', season: t.season, vl: 'GOALS', rows: rows.slice(0, 10).map(function (q) { return { n: q.n, v: q.g, l2: q.p + (q.p === 1 ? ' MATCH' : ' MATCHES') + '  |  ' + q.c + ' CONCEDED' }; }) }, 'snb-golden-boot.png', '⚽ SNB Solo Tournament — Golden Boot\n🥇 ' + rows[0].n + ' (' + rows[0].g + ' গোল)' + (rows[1] ? '\n🥈 ' + rows[1].n + ' (' + rows[1].g + ')' : '') + (rows[2] ? '\n🥉 ' + rows[2].n + ' (' + rows[2].g + ')' : '') + '\n\n🌐 ' + location.origin); }));
     w.append(gb); return w;
   }
