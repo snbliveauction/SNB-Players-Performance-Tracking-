@@ -6024,48 +6024,61 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (!f) { var ct = scCur(); if (ct) (ct.parts || []).forEach(function (p) { if (p.ph && scNorm(p.n) === scNorm(name)) f = p.ph; }); }
     return f;
   }
-  async function scDrawBoard(F) {
-    var rows = F.rows.slice(0, 10), RH = 168, TOP = 430, W = 1080, H = TOP + rows.length * RH + 130, G = '#E7C26A', NUM = '"Barlow Condensed","Arial Narrow",sans-serif', BN = '"Anek Bangla","Hind Siliguri",system-ui,sans-serif';
-    try { await ensureFonts(); } catch (e) { }
-    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), logo = null;
-    try { logo = await loadImg(LOGO); } catch (e) { }
-    var LS = function (v) { if ('letterSpacing' in x) x.letterSpacing = v + 'px'; };
-    var imgs = []; for (var i = 0; i < rows.length; i++) { var im = null, ph = scPhotoOf(rows[i].n); if (ph) { try { im = await loadImg(ph); } catch (e) { } } imgs.push(im); }
-    var bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1d1606'); bg.addColorStop(0.25, '#0c0c0f'); bg.addColorStop(1, '#050506'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    var gold = function (y0, y1) { var g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#FFF1B8'); g.addColorStop(0.5, '#E7B84A'); g.addColorStop(1, '#A97C22'); return g; };
-    /* শিরোনাম */
-    if (logo) x.drawImage(logo, 54, 50, 120, 120);
-    x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '700 30px ' + NUM; LS(8); x.fillText('SNB SOLO TOURNAMENT', 200, 96); x.fillStyle = G; x.font = '600 26px ' + NUM; LS(6); x.fillText('SYLHET NETBREAKERS' + (F.season ? ' · ' + F.season : ''), 200, 136);
-    x.save(); x.transform(1, 0, -0.12, 1, 0, 0); x.fillStyle = gold(190, 400); LS(2); fitFont(x, F.t1, 640, 150, '900 ', NUM); x.fillText(F.t1, 100, 290); fitFont(x, F.t2, 640, 150, '900 ', NUM); x.fillText(F.t2, 100, 410); x.restore(); LS(0);
-    /* ডান পাশে ট্রফি-মেডেল */
-    x.textAlign = 'right'; x.font = '150px system-ui,"Noto Color Emoji",sans-serif'; x.fillStyle = '#fff'; x.fillText(F.icon, W - 60, 250);
-    x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,0.7)'; x.font = '500 28px ' + BN; LS(0);
-    for (var r = 0; r < rows.length; r++) {
-      var y = TOP + r * RH, rw = rows[r], im = imgs[r];
-      var rg = x.createLinearGradient(0, y, W, y); rg.addColorStop(0, r % 2 ? '#15120b' : '#1b160c'); rg.addColorStop(1, '#0a0a0c'); x.fillStyle = rg; x.fillRect(0, y, W, RH);
-      var ln = x.createLinearGradient(0, 0, W, 0); ln.addColorStop(0, 'rgba(231,194,106,0)'); ln.addColorStop(0.3, 'rgba(231,194,106,0.75)'); ln.addColorStop(1, 'rgba(231,194,106,0.05)'); x.fillStyle = ln; x.fillRect(0, y, W, 2);
-      /* র‍্যাংক */
-      x.textAlign = 'left'; x.fillStyle = gold(y + 40, y + 130); x.font = '800 ' + (r < 3 ? 104 : 88) + 'px ' + NUM; LS(0); x.fillText(r < 9 ? '0' + (r + 1) : String(r + 1), 34, y + RH / 2 + (r < 3 ? 36 : 31));
-      /* ছবি */
-      var px = 215, pw = 200;
-      x.save(); x.beginPath(); x.rect(px, y + 2, pw, RH - 2); x.clip();
-      if (im) pCover(x, im, px, y + 2, pw, RH - 2, 0.08); else { x.fillStyle = '#17130a'; x.fillRect(px, y, pw, RH); x.fillStyle = G; x.font = '800 110px ' + BN; x.textAlign = 'center'; x.fillText(initial(rw.n), px + pw / 2, y + RH / 2 + 38); x.textAlign = 'left'; }
-      var fadeR = x.createLinearGradient(px + pw - 70, 0, px + pw, 0); fadeR.addColorStop(0, 'rgba(12,11,10,0)'); fadeR.addColorStop(1, 'rgba(12,11,10,1)'); x.fillStyle = fadeR; x.fillRect(px, y, pw, RH);
-      var fadeL = x.createLinearGradient(px, 0, px + 40, 0); fadeL.addColorStop(0, 'rgba(18,15,9,1)'); fadeL.addColorStop(1, 'rgba(18,15,9,0)'); x.fillStyle = fadeL; x.fillRect(px, y, 40, RH);
-      x.restore();
-      /* নাম: প্রথম অংশ ছোট সাদা, শেষ শব্দ বড় সোনালি */
-      var parts = String(rw.n).trim().split(/\s+/), last = parts.pop(), first = parts.join(' '), nx = 440, nyBase = y + (first ? 100 : 90);
-      x.fillStyle = '#fff'; x.font = '700 34px ' + NUM; LS(2); if (first) { fitFont(x, first.toUpperCase(), 380, 34, '700 ', NUM); x.fillText(first.toUpperCase(), nx, y + 44); }
-      x.fillStyle = gold(y + 60, y + 120); fitFont(x, last.toUpperCase(), 380, 66, '800 ', NUM); x.fillText(last.toUpperCase(), nx, nyBase + 8); LS(0);
-      if (rw.l2) { x.fillStyle = 'rgba(255,255,255,0.55)'; x.font = '500 22px ' + BN; x.fillText(rw.l2, nx, y + RH - 20); }
-      /* মান */
-      x.textAlign = 'center'; x.fillStyle = gold(y + 30, y + 110); x.font = '800 96px ' + NUM; x.fillText(String(rw.v), 935, y + 102);
-      x.fillStyle = '#fff'; x.font = '700 26px ' + NUM; LS(3); x.fillText(F.vl, 935, y + 138); LS(0);
-    }
-    var fy = TOP + rows.length * RH; x.fillStyle = G; x.fillRect(0, fy, W, 2);
-    x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,0.55)'; x.font = '600 24px ' + NUM; LS(6); x.fillText('SNB SOLO TOURNAMENT ' + (F.title || '').toUpperCase(), W / 2, fy + 52); x.fillStyle = G; x.font = '600 25px ' + NUM; LS(3); x.fillText(pDomain() || 'SNB-PLAYERS-PERFORMANCE-TRACKING.PAGES.DEV', W / 2, fy + 94); LS(0);
-    return new Promise(function (res) { cv.toBlob(res, 'image/png'); });
-  }
+  async function scDrawBoard(F){
+ var rows=F.rows.slice(0,10),W=1080,H=1350,G='#E7C26A',L='#BDEB45',C='#6FD6E4',CR='#FFF6DF',HD='Anton',N='"Barlow Condensed"',BN='"Anek Bangla"';
+ try{await ensureFonts();await document.fonts.load('100px Anton')}catch(e){}
+ var cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;var x=cv.getContext('2d');x.scale(2,2);x.imageSmoothingQuality='high';
+ var load=async function(u){try{return u?await loadImg(u):null}catch(e){return null}};
+ var logo=await load(LOGO),im=await Promise.all(rows.map(async function(q){
+  var ph=scPhotoOf(q.n);
+  try{var nm=scNorm(q.n),own=S.players.some(function(p){return p.photo&&scNorm(p.name)===nm}),part=((scCur()||{}).parts||[]).filter(function(p){return scNorm(p.n)===nm})[0];
+   if(!own&&part&&part.rid){var doc=await S.db.collection('soloRegs').doc(part.rid).get(),full=doc.exists&&doc.data().photo;if(full)ph=full}}catch(e){}
+  return load(ph)}));
+ var face=function(k,px,py,w,h){if(im[k])pCover(x,im[k],px,py,w,h,0.05);else t(initial(rows[k].n),px+w/2,py+h*0.68,w,h*0.6,BN,G,'center','800 ')};
+ var gold=function(y0,y1){var g=x.createLinearGradient(0,y0,0,y1);['#FFF4C4','#E9BE55','#B8862B','#F3D682'].forEach(function(c,i){g.addColorStop(i/3,c)});return g};
+ var t=function(s,px,py,max,sz,fam,col,al,wt){x.textAlign=al||'left';x.fillStyle=col;fitFont(x,String(s),max,sz,wt||'400 ',fam);x.fillText(String(s),px,py)};
+ var shade=function(px,py,w,h,a){var g=x.createLinearGradient(0,py,0,py+h);g.addColorStop(0,'rgba(4,17,26,0)');g.addColorStop(1,a||'rgba(4,17,26,0.97)');x.fillStyle=g;x.fillRect(px,py,w,h)};
+ x.fillStyle='#061722';x.fillRect(0,0,W,H);
+ var r=x.createRadialGradient(900,0,20,900,0,900);r.addColorStop(0,'#1b6072');r.addColorStop(1,'rgba(6,23,34,0)');x.fillStyle=r;x.fillRect(0,0,W,H);
+ /* হেডার: বাঁ পাশে শিরোনাম */
+ x.fillStyle=L;x.fillRect(40,48,10,150);
+ x.shadowColor='rgba(0,0,0,0.6)';x.shadowBlur=18;x.shadowOffsetY=8;t(F.t1+' '+F.t2,74,166,760,132,HD,gold(55,168));x.shadowColor='transparent';
+ t('SNB SOLO TOURNAMENT  /  TOP '+rows.length+(F.vl==='GOALS'?' SCORERS':' PLAYERS')+(F.season?'  /  '+F.season:''),76,200,760,30,N,C,'left','700 ');
+ if(logo)x.drawImage(logo,890,46,150,150);
+ /* চ্যাম্পিয়ন: চওড়া হিরো */
+ var y=236,h=470;
+ x.fillStyle='#0b2735';x.fillRect(40,y,1000,h);
+ t('1',330,y+260,300,280,HD,'rgba(231,194,106,0.2)');
+ x.save();x.beginPath();x.rect(540,y,500,h);x.clip();face(0,540,y,500,h);x.restore();
+ var g=x.createLinearGradient(540,0,720,0);g.addColorStop(0,'#0b2735');g.addColorStop(1,'rgba(11,39,53,0)');x.fillStyle=g;x.fillRect(539,y,182,h);
+ var p=rows[0].n.split(' '),last=p.pop();
+ t('LEADER',76,y+62,300,34,N,L,'left','700 ');
+ t(p.join(' ').toUpperCase(),76,y+165,480,54,HD,CR);
+ t(last.toUpperCase(),76,y+265,480,104,HD,CR);
+ t(rows[0].v,72,y+420,250,150,HD,gold(y+290,y+420));var vw=x.measureText(String(rows[0].v)).width;
+ t(F.vl,90+vw,y+378,200,40,N,CR,'left','700 ');t(rows[0].l2,92+vw,y+418,280,27,N,C,'left','700 ');
+ x.strokeStyle=gold(y,y+h);x.lineWidth=4;x.strokeRect(40,y,1000,h);x.lineWidth=1;x.strokeStyle='rgba(243,214,130,0.45)';x.strokeRect(50,y+10,980,h-20);
+ /* ২–১০: ৩×৩ ফটো গ্রিড */
+ for(var k=1;k<rows.length;k++){
+  var cw=324,ch=184,cx=40+((k-1)%3)*(cw+14),cy=722+Math.floor((k-1)/3)*(ch+12),q=rows[k];
+  x.save();x.beginPath();x.rect(cx,cy,cw,ch);x.clip();x.fillStyle='#0b2735';x.fillRect(cx,cy,cw,ch);
+  face(k,cx+120,cy,cw-120,ch);
+  var f=x.createLinearGradient(cx+120,0,cx+200,0);f.addColorStop(0,'#0b2735');f.addColorStop(1,'rgba(11,39,53,0)');x.fillStyle=f;x.fillRect(cx+119,cy,82,ch);
+  shade(cx,cy+80,cw,104,'rgba(4,17,26,0.9)');x.restore();
+  x.fillStyle=k<3?G:L;x.fillRect(cx,cy,6,ch);
+  t(k+1,cx+22,cy+48,70,40,HD,k<3?G:L);
+  var a=q.n.split(' '),z=a.pop();
+  t(a.join(' ').toUpperCase(),cx+22,cy+84,200,22,N,CR,'left','700 ');
+  t(z.toUpperCase(),cx+22,cy+116,200,32,HD,CR);
+  t(q.v,cx+22,cy+160,90,44,HD,gold(cy+122,cy+160));var w=x.measureText(String(q.v)).width;
+  t(F.vl,cx+30+w,cy+159,80,20,N,CR,'left','700 ');
+  t(q.l2,cx+22,cy+177,200,16,N,C,'left','700 ');
+  x.strokeStyle='rgba(231,194,106,'+(k<3?0.9:0.38)+')';x.lineWidth=1.5;x.strokeRect(cx,cy,cw,ch);
+ }
+ t(pDomain()||'SNB-PLAYERS-PERFORMANCE-TRACKING.PAGES.DEV',W/2,1328,900,22,N,G,'center','700 ');
+ x.strokeStyle=gold(0,H);x.lineWidth=3;x.strokeRect(14,14,W-28,H-28);x.lineWidth=1;x.strokeStyle='rgba(231,194,106,0.35)';x.strokeRect(23,23,W-46,H-46);
+ return new Promise(function(res){cv.toBlob(res,'image/png')});
+}
   async function scShareBoard(F, fname, caption) {
     toast('কার্ড তৈরি হচ্ছে…');
     var blob = null; try { blob = await scDrawBoard(F); } catch (e) { console.error(e); }
@@ -6117,7 +6130,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       if (rest.length > 7) gb.append(h('button', { type: 'button', class: 'btn ghost sm block', style: 'margin-top:12px', onclick: function () { SC.gbAll = !SC.gbAll; renderView(); } }, SC.gbAll ? '▴ কম দেখান' : '▾ সবাইকে দেখুন (' + bn(rest.length) + ' জন)'));
     }
     gb.append(h('p', { class: 'gb-note' }, 'গোল = সব ম্যাচে করা মোট গোল (পেনাল্টি শুটআউট ধরা হয়নি)'));
-    gb.append(scShareBtn('📤 Golden Boot কার্ড শেয়ার করুন', function () { scShareBoard({ title: 'GOLDEN BOOT', t1: 'GOLDEN', t2: 'BOOT', icon: '⚽', sub: 'সেরা গোলদাতা', season: t.season, vl: 'GOALS', rows: rows.slice(0, 10).map(function (q) { return { n: q.n, v: q.g, l2: 'ম্যাচ ' + bn(q.p) + ' · খাওয়া গোল ' + bn(q.c) }; }) }, 'snb-golden-boot.png', '⚽ SNB Solo Tournament — Golden Boot\n🥇 ' + rows[0].n + ' (' + rows[0].g + ' গোল)' + (rows[1] ? '\n🥈 ' + rows[1].n + ' (' + rows[1].g + ')' : '') + (rows[2] ? '\n🥉 ' + rows[2].n + ' (' + rows[2].g + ')' : '') + '\n\n🌐 ' + location.origin); }));
+    gb.append(scShareBtn('📤 Golden Boot কার্ড শেয়ার করুন', function () { scShareBoard({ title: 'GOLDEN BOOT', t1: 'GOLDEN', t2: 'BOOT', icon: '⚽', sub: 'সেরা গোলদাতা', season: t.season, vl: 'GOALS', rows: rows.slice(0, 10).map(function (q) { return { n: q.n, v: q.g, l2: q.p + (q.p === 1 ? ' MATCH' : ' MATCHES') + '  |  ' + q.c + ' CONCEDED' }; }) }, 'snb-golden-boot.png', '⚽ SNB Solo Tournament — Golden Boot\n🥇 ' + rows[0].n + ' (' + rows[0].g + ' গোল)' + (rows[1] ? '\n🥈 ' + rows[1].n + ' (' + rows[1].g + ')' : '') + (rows[2] ? '\n🥉 ' + rows[2].n + ' (' + rows[2].g + ')' : '') + '\n\n🌐 ' + location.origin); }));
     w.append(gb); return w;
   }
   /* প্লেয়ার (বা অ্যাডমিন) নিজে User ID/Device দেওয়ার ফর্ম */
@@ -6241,7 +6254,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
   function scPhoto(file) {
     return new Promise(function (res, rej) {
       var fr = new FileReader(); fr.onerror = rej;
-      fr.onload = function () { var im = new Image(); im.onerror = rej; im.onload = function () { var c = document.createElement('canvas'), n = 260; c.width = c.height = n; var x = c.getContext('2d'), s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2 - s * 0.06; x.fillStyle = '#111'; x.fillRect(0, 0, n, n); x.drawImage(im, sx, Math.max(0, sy), s, s, 0, 0, n, n); res(c.toDataURL('image/jpeg', 0.74)); }; im.src = fr.result; };
+      fr.onload = function () { var im = new Image(); im.onerror = rej; im.onload = function () { var c = document.createElement('canvas'), n = 600; c.width = c.height = n; var x = c.getContext('2d'), s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2 - s * 0.06; x.fillStyle = '#111'; x.fillRect(0, 0, n, n); x.drawImage(im, sx, Math.max(0, sy), s, s, 0, 0, n, n); var q = 0.84, out = c.toDataURL('image/jpeg', q); while (out.length > 115000 && q > 0.4) { q -= 0.08; out = c.toDataURL('image/jpeg', q); } res(out); }; im.src = fr.result; };
       fr.readAsDataURL(file);
     });
   }
@@ -6860,7 +6873,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       tb.append(h('tr', { class: cls }, h('td', null, bn(i + 1)), h('td', { class: 'nm' }, h('span', { class: 'rk-nm' }, h('span', { class: 'rk-av' }, scAv(r.n, 28)), h('span', null, r.n)), tag ? h('small', { class: 'rk-tag' }, tag) : (duel && !onlyAlive && !alive[r.id] ? h('small', { class: 'rk-tag out' }, 'বাদ') : null)), h('td', null, bn(r.p)), h('td', null, bn(r.w)), h('td', null, bn(r.d)), h('td', null, bn(r.l)), h('td', null, gd), h('td', { class: 'pt' }, bn(r.pts))));
     });
     box.append(h('div', { class: 'rk-wrap' }, tb));
-    box.append(scShareBtn('📤 Golden Ball কার্ড শেয়ার করুন', function () { scShareBoard({ title: 'GOLDEN BALL', t1: 'GOLDEN', t2: 'BALL', icon: '🏅', sub: 'সামগ্রিক সেরা পারফর্মার', season: t.season, vl: 'POINTS', rows: rows.slice(0, 10).map(function (q) { return { n: q.n, v: q.pts, l2: 'জয় ' + bn(q.w) + ' · ড্র ' + bn(q.d) + ' · হার ' + bn(q.l) + ' · GD ' + (q.gd > 0 ? '+' : q.gd < 0 ? '−' : '') + bn(Math.abs(q.gd)) }; }) }, 'snb-golden-ball.png', '🏅 SNB Solo Tournament — Golden Ball Race\n🥇 ' + rows[0].n + ' (' + rows[0].pts + ' পয়েন্ট)' + (rows[1] ? '\n🥈 ' + rows[1].n + ' (' + rows[1].pts + ')' : '') + (rows[2] ? '\n🥉 ' + rows[2].n + ' (' + rows[2].pts + ')' : '') + '\n\n🌐 ' + location.origin); }));
+    box.append(scShareBtn('📤 Golden Ball কার্ড শেয়ার করুন', function () { scShareBoard({ title: 'GOLDEN BALL', t1: 'GOLDEN', t2: 'BALL', icon: '🏅', sub: 'সামগ্রিক সেরা পারফর্মার', season: t.season, vl: 'POINTS', rows: rows.slice(0, 10).map(function (q) { return { n: q.n, v: q.pts, l2: 'W ' + q.w + '  D ' + q.d + '  L ' + q.l + '  |  GD ' + (q.gd > 0 ? '+' : '') + q.gd }; }) }, 'snb-golden-ball.png', '🏅 SNB Solo Tournament — Golden Ball Race\n🥇 ' + rows[0].n + ' (' + rows[0].pts + ' পয়েন্ট)' + (rows[1] ? '\n🥈 ' + rows[1].n + ' (' + rows[1].pts + ')' : '') + (rows[2] ? '\n🥉 ' + rows[2].n + ' (' + rows[2].pts + ')' : '') + '\n\n🌐 ' + location.origin); }));
     if (rows.length > 20) box.append(h('button', { type: 'button', class: 'btn ghost sm block', style: 'margin-top:12px', onclick: function () { SC.rkMore = !SC.rkMore; renderView(); } }, SC.rkMore ? '▴ কম দেখান' : '▾ সবাইকে দেখুন (' + bn(rows.length) + ' জন)'));
     w.append(box); return w;
   }
