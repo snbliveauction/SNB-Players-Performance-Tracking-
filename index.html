@@ -1181,6 +1181,44 @@ body { background-image: radial-gradient(900px 500px at 85% -10%, rgba(231,194,1
 .gb-sum { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .gb-st { padding:12px 6px; border-radius:16px; text-align:center; background:linear-gradient(165deg,#1a222d,#0e141b); border:1px solid rgba(231,194,106,.2); }
 .gb-st b { display:block; font:800 22px/1.1 var(--f-display); color:#F6DD8E; } .gb-st small { display:block; margin-top:4px; font-size:11.5px; color:#8fa0ad; }
+.dl { position:relative; margin:0 0 14px; padding:22px 14px 14px; border-radius:20px; border:1.5px solid #ffb43a; background:radial-gradient(120% 90% at 100% 0%,rgba(255,93,60,.24),transparent 60%),linear-gradient(160deg,#1a1410,#0a0f15); box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 26px rgba(255,150,40,.18); overflow:hidden; text-align:center; }
+.dl::before { content:""; position:absolute; left:0; right:0; top:0; height:9px; background:repeating-linear-gradient(-45deg,#ffb43a 0 12px,#14100c 12px 24px); }
+.dl-top { display:flex; align-items:center; gap:10px; text-align:left; }
+.dl-ic { width:46px; height:46px; flex:none; display:grid; place-items:center; font-size:25px; border-radius:50%; background:#1b1209; border:2px solid #ffb43a; box-shadow:0 0 20px rgba(255,150,40,.55); animation:dlSiren 1.4s infinite; }
+.dl-top small { display:block; font:800 13px "Barlow Condensed",sans-serif; letter-spacing:3px; color:#ffb43a; white-space:nowrap; }
+.dl-top h3 { margin:2px 0 0; font-size:18px; line-height:1.3; color:#FFF6DF; }
+.dl-when { display:flex; flex-direction:column; align-items:center; gap:2px; margin:14px 0 12px; }
+.dl-when b { font-size:19px; background:linear-gradient(180deg,#FFF4C4,#E9BE55 55%,#B8862B); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.dl-when span { font-size:32px; font-weight:800; color:#FFF6DF; line-height:1.25; text-shadow:0 0 18px rgba(255,150,40,.45); }
+.dl-when em { font-style:normal; font-size:12px; color:#ffcf8a; letter-spacing:1px; }
+.dl-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.dl-grid div { padding:10px 2px 8px; border-radius:12px; background:rgba(0,0,0,.6); border:1px solid rgba(255,180,58,.45); box-shadow:0 0 0 1px rgba(255,255,255,.04) inset; }
+.dl-grid b { display:block; font:400 32px/1.1 "Anton",sans-serif; color:#ffb43a; font-variant-numeric:tabular-nums; }
+.dl-grid small { font-size:12px; color:rgba(255,246,223,.75); }
+.dl-st { margin-top:12px; padding:9px 10px; border-radius:12px; font-weight:800; font-size:14px; background:rgba(255,180,58,.16); color:#ffc866; border:1px dashed rgba(255,180,58,.5); }
+.dl-note { margin:10px 0 0; font-size:13px; color:rgba(255,246,223,.9); }
+.dl.warm { border-color:#ff8a3a; } .dl.warm .dl-st { background:rgba(255,120,50,.2); color:#ff9a5c; }
+.dl.hot { border-color:#ff4d4d; animation:dlPulse 1.4s infinite; } .dl.hot::before { background:repeating-linear-gradient(-45deg,#ff4d4d 0 12px,#14100c 12px 24px); } .dl.hot .dl-st { background:rgba(255,77,77,.22); color:#ff8c8c; border-color:rgba(255,77,77,.6); animation:dlBlink 1s infinite; } .dl.hot .dl-grid b, .dl.hot .dl-top small { color:#ff6b6b; } .dl.hot .dl-ic { border-color:#ff4d4d; box-shadow:0 0 22px rgba(255,77,77,.7); }
+.dl.over { border-color:#666; filter:grayscale(.8); } .dl.over::before { background:#444; } .dl.over .dl-st { background:rgba(255,255,255,.08); color:#bbb; border-color:#555; } .dl.over .dl-ic { animation:none; }
+@keyframes dlPulse { 0%,100% { box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 0 0 rgba(255,77,77,.55); } 50% { box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 0 9px rgba(255,77,77,0); } }
+@keyframes dlSiren { 0%,100% { transform:scale(1); } 50% { transform:scale(1.1); } }
+@keyframes dlBlink { 50% { opacity:.55; } }
+@media (prefers-reduced-motion:reduce) { .dl, .dl-ic, .dl.hot .dl-st { animation:none !important; } }
+.fn { margin:0 0 14px; padding:14px 12px; border-radius:20px; border:1.5px solid #E9BE55; background:radial-gradient(110% 80% at 50% 0%,rgba(98,181,180,.25),transparent 65%),linear-gradient(160deg,#0d2432,#061722); box-shadow:0 14px 34px rgba(0,0,0,.5); }
+.fn-h { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; } .fn-h b { font:400 22px "Anton",sans-serif; letter-spacing:1px; background:linear-gradient(180deg,#FFF4C4,#E9BE55 55%,#B8862B); -webkit-background-clip:text; background-clip:text; color:transparent; } .fn-h small { color:#6FD6E4; font-weight:700; font-size:12px; }
+.fn-row { display:flex; align-items:flex-start; gap:2px; overflow-x:auto; padding-bottom:4px; }
+.fn-n { flex:none; width:74px; text-align:center; } .fn-ar { flex:none; align-self:flex-start; margin-top:20px; color:#E9BE55; font-size:20px; opacity:.7; }
+.fn-ring { --p:0%; --c:#6FD6E4; position:relative; width:58px; height:58px; margin:0 auto 6px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--c) var(--p),rgba(255,255,255,.12) 0); }
+.fn-ring::before { content:""; position:absolute; inset:5px; border-radius:50%; background:#0a1d29; } .fn-ring b { position:relative; font:400 22px "Anton",sans-serif; color:#FFF6DF; }
+.fn-n small { display:block; font-size:11.5px; line-height:1.25; color:rgba(255,246,223,.8); } .fn-n em { display:block; font-style:normal; font-size:11px; font-weight:800; margin-top:2px; color:#6FD6E4; }
+.fn-n.done .fn-ring { --c:#BDEB45; } .fn-n.done em { color:#BDEB45; }
+.fn-n.cur .fn-ring { --c:#E9BE55; box-shadow:0 0 0 3px rgba(233,190,85,.2),0 0 22px rgba(233,190,85,.55); } .fn-n.cur em { color:#E9BE55; }
+.fn-n.next { opacity:.55; }
+.sc-br .sc-ct2 { padding:10px 12px 11px; border-radius:14px; border:1px solid rgba(233,190,85,.5); background:linear-gradient(160deg,rgba(233,190,85,.2),rgba(233,190,85,.05)); text-align:left; letter-spacing:0; text-transform:none; }
+.sc-ct2 small { display:block; font:800 11px "Barlow Condensed",sans-serif; letter-spacing:3px; color:#6FD6E4; } .sc-ct2 b { display:block; font-size:17px; color:#FFF6DF; margin:1px 0 6px; } .sc-ct2 span { display:block; height:5px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; } .sc-ct2 span i { display:block; height:100%; background:linear-gradient(90deg,#BDEB45,#E9BE55); } .sc-ct2 em { display:block; margin-top:5px; font-style:normal; font-size:12px; font-weight:700; color:#E9BE55; }
+.sc-br .sc-dm2 { border-radius:14px; border:1px solid rgba(233,190,85,.18); background:linear-gradient(160deg,#16222e,#0d151d); } .sc-br .sc-dm2.d { border-color:rgba(233,190,85,.6); box-shadow:0 8px 22px rgba(0,0,0,.4),0 0 14px rgba(233,190,85,.12); }
+.sc-br .sc-dm2 .sc-r.w { position:relative; padding-left:24px; background:linear-gradient(90deg,rgba(233,190,85,.38),rgba(233,190,85,.06)); } .sc-br .sc-dm2 .sc-r.w::before { content:"✓"; position:absolute; left:8px; top:50%; transform:translateY(-50%); color:#BDEB45; font-weight:900; }
+.sc-br .sc-dm2 .sc-r.l { opacity:.5; }
 .gbx { padding:16px 12px; border-radius:18px; border:2px solid #E9BE55; background:radial-gradient(90% 30% at 100% 0%,#1b6072,transparent 70%),#061722; box-shadow:0 22px 50px rgba(0,0,0,.55); }
 .gbx-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px; border-left:4px solid #BDEB45; padding-left:10px; }
 .gbx-head h3 { margin:0; font:400 clamp(28px,9.5vw,44px)/1.05 "Anton",Impact,sans-serif; background:linear-gradient(180deg,#FFF4C4,#E9BE55 45%,#B8862B 70%,#F3D682); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -6009,6 +6047,34 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { scChampCard(t); } }, '📸 চ্যাম্পিয়ন কার্ড')));
     return hero;
   }
+  /* ---- ম্যাচ ডেডলাইন ব্যানার (বাংলাদেশ সময়) ---- */
+  var SC_WD = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'], SC_MO = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  function scDlParts(ms) { try { var o = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(ms).forEach(function (p) { o[p.type] = p.value; }); return { y: +o.year, mo: +o.month, d: +o.day, hh: +o.hour % 24, mi: +o.minute }; } catch (e) { var d = new Date(ms + 216e5); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), hh: d.getUTCHours(), mi: d.getUTCMinutes() }; } }
+  function scDlParse(v) { var ms = Date.parse(v + ':00+06:00'); return isNaN(ms) ? 0 : ms; }
+  function scDlInput(ms) { var p = scDlParts(ms), z = function (n) { return (n < 10 ? '0' : '') + n; }; return p.y + '-' + z(p.mo) + '-' + z(p.d) + 'T' + z(p.hh) + ':' + z(p.mi); }
+  function scDlText(ms) {
+    var p = scDlParts(ms), wd = new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay(), h12 = p.hh % 12 || 12, hh = p.hh;
+    var per = hh < 4 ? 'রাত' : hh < 6 ? 'ভোর' : hh < 12 ? 'সকাল' : hh < 15 ? 'দুপুর' : hh < 18 ? 'বিকাল' : hh < 20 ? 'সন্ধ্যা' : 'রাত';
+    return { day: SC_WD[wd] + ', ' + bn(p.d) + ' ' + SC_MO[p.mo - 1], time: per + ' ' + bn(h12) + ':' + (p.mi < 10 ? '০' : '') + bn(p.mi) + ' টা' };
+  }
+  function scDeadline(t) {
+    var d = t.dl; if (!d || !d.at) return null;
+    var tx = scDlText(d.at), seg = {}, grid = h('div', { class: 'dl-grid' });
+    [['d', 'দিন'], ['h', 'ঘণ্টা'], ['m', 'মিনিট'], ['s', 'সেকেন্ড']].forEach(function (k) { seg[k[0]] = h('b', null, '00'); grid.append(h('div', null, seg[k[0]], h('small', null, k[1]))); });
+    var st = h('div', { class: 'dl-st' }), box = h('section', { class: 'dl', role: 'timer', 'aria-label': 'ম্যাচ ডেডলাইন' },
+      h('div', { class: 'dl-top' }, h('span', { class: 'dl-ic' }, '🚨'), h('div', null, h('small', null, '⚠ URGENT DEADLINE'), h('h3', null, d.label || 'ম্যাচ ডেডলাইন'))),
+      h('div', { class: 'dl-when' }, h('b', null, tx.day), h('span', null, tx.time), h('em', null, 'বাংলাদেশ সময়')), grid, st,
+      d.note ? h('p', { class: 'dl-note' }, d.note) : null);
+    function tick() {
+      if (!document.body.contains(box)) { clearInterval(box._iv); return; }
+      var ms = d.at - Date.now(), cls = 'dl' + (ms <= 0 ? ' over' : ms < 36e5 * 3 ? ' hot' : ms < 864e5 ? ' warm' : '');
+      if (box.className !== cls) box.className = cls;
+      var a = Math.max(0, ms), z = function (n) { return (n < 10 ? '০' : '') + bn(n); };
+      seg.d.textContent = z(Math.floor(a / 864e5)); seg.h.textContent = z(Math.floor(a % 864e5 / 36e5)); seg.m.textContent = z(Math.floor(a % 36e5 / 6e4)); seg.s.textContent = z(Math.floor(a % 6e4 / 1e3));
+      st.textContent = ms <= 0 ? '⛔ ডেডলাইন শেষ হয়ে গেছে' : ms < 36e5 * 3 ? '🔥 সময় প্রায় শেষ — এখনই ম্যাচ শেষ করুন!' : ms < 864e5 ? '🚨 আজকের মধ্যেই ম্যাচ শেষ করতে হবে!' : '⚠️ ডেডলাইনের আগেই ম্যাচ শেষ করতে হবে — দেরি করলে ফলাফল প্রভাবিত হতে পারে';
+    }
+    tick(); box._iv = setInterval(tick, 1000); return box;
+  }
   /* ---- main view ---- */
   function scView() {
     scListen(); scAdmListen();
@@ -6032,6 +6098,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (t.status === 'done' && t.champ) hero.append(h('div', { class: 'sc-champ' }, h('div', { class: 'sc-crown' }, '👑'), scAv(t.champ.n, 64), h('b', null, t.champ.n), h('small', null, 'চ্যাম্পিয়ন'),
       h('div', { class: 'muted small' }, '🥈 ' + (t.runner ? t.runner.n : '—') + (t.thirdP ? '  ·  🥉 ' + t.thirdP.n : '')),
       h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { scChampCard(t); } }, '📸 চ্যাম্পিয়ন কার্ড')));
+    var dlb = scDeadline(t); if (dlb) wrap.append(dlb);
     wrap.append(hero);
     var subs = [['home', 'ওভারভিউ']]; if (t.fmt === 'grp' && t.groups) subs.push(['groups', 'গ্রুপ']); if (SC.matches.some(function (m) { return m.stage !== 'grp'; })) subs.push(['bracket', 'ব্র্যাকেট']); if (SC.matches.length) subs.push(['matches', 'ম্যাচ'], ['stats', 'স্ট্যাটস']); if (S.canWrite) subs.push(['admin', '⚙️ ম্যানেজ' + (SC.regs.filter(function (r) { return r.status === 'pending'; }).length ? ' •' : '')]);
     if (!subs.some(function (x) { return x[0] === SC.sub; })) SC.sub = 'home';
@@ -6696,10 +6763,11 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     /* settings */
     var set = h('section', { class: 'home-panel sc-adm' }, h('h3', null, icoEl('menu', 20), 'সেটিংস'));
     var fee = h('input', { type: 'number', value: t.fee || 0 }), gu = h('input', { type: 'url', value: t.groupUrl || '' }), pr = h('input', { value: t.prize || '' }), st = h('input', { value: t.startAt || '' }), rl = h('textarea', { rows: 4 }); rl.value = t.rules || '';
+    var dlT = h('input', { value: (t.dl && t.dl.label) || '', placeholder: 'যেমন: রাউন্ড ৩ ম্যাচ ডেডলাইন' }), dlA = h('input', { type: 'datetime-local', value: t.dl && t.dl.at ? scDlInput(t.dl.at) : '' }), dlN = h('input', { value: (t.dl && t.dl.note) || '', placeholder: 'ঐচ্ছিক নোট, যেমন: ডেডলাইনের মধ্যে ম্যাচ শেষ করে স্ক্রিনশট দিন' });
     var fmS = h('select', null, [['grp', 'গ্রুপ পর্ব + নকআউট'], ['ko', 'সরাসরি নকআউট (BYE সহ)'], ['duel', '২ লেগ নকআউট (হোম/অ্যাওয়ে) + পেনাল্টি + প্লে-ইন']].map(function (x) { return h('option', { value: x[0], selected: x[0] === (t.fmt || 'grp') }, x[1]); }));
     var gs = h('select', null, [3, 4, 5, 6, 8, 10].map(function (x) { return h('option', { value: x, selected: x === (+t.gsize || 4) }, 'গ্রুপে ' + bn(x) + ' জন'); }));
-    set.append(scField('এন্ট্রি ফি', fee), scField('প্রাইজ', pr), scField('Facebook গ্রুপ লিংক', gu), scField('শুরুর তারিখ', st), t.status === 'reg' ? scField('ফরম্যাট', fmS) : '', t.fmt === 'grp' && t.status === 'reg' ? scField('গ্রুপ সাইজ', gs) : '', scField('নিয়মকানুন', rl),
-      h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: function () { S.db.collection('soloTours').doc(t.id).set({ fee: +fee.value || 0, prize: pr.value.trim(), groupUrl: gu.value.trim(), startAt: st.value.trim(), rules: rl.value.trim().slice(0, 3000), gsize: +gs.value || 4, fmt: t.status === 'reg' ? fmS.value : (t.fmt || 'grp') }, { merge: true }).then(function () { toast('সেভ হয়েছে ✅'); }).catch(writeFail); } }, 'সেভ'),
+    set.append(scField('এন্ট্রি ফি', fee), scField('প্রাইজ', pr), scField('Facebook গ্রুপ লিংক', gu), scField('শুরুর তারিখ', st), t.status === 'reg' ? scField('ফরম্যাট', fmS) : '', t.fmt === 'grp' && t.status === 'reg' ? scField('গ্রুপ সাইজ', gs) : '', scField('⏰ ডেডলাইনের শিরোনাম', dlT), scField('⏰ ম্যাচ ডেডলাইন (বাংলাদেশ সময়) — ফাঁকা রাখলে ব্যানার লুকাবে', dlA), scField('⏰ ডেডলাইন নোট', dlN), scField('নিয়মকানুন', rl),
+      h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: function () { S.db.collection('soloTours').doc(t.id).set({ dl: dlA.value ? { label: dlT.value.trim().slice(0, 60), at: scDlParse(dlA.value), note: dlN.value.trim().slice(0, 160) } : null, fee: +fee.value || 0, prize: pr.value.trim(), groupUrl: gu.value.trim(), startAt: st.value.trim(), rules: rl.value.trim().slice(0, 3000), gsize: +gs.value || 4, fmt: t.status === 'reg' ? fmS.value : (t.fmt || 'grp') }, { merge: true }).then(function () { toast('সেভ হয়েছে ✅'); }).catch(writeFail); } }, 'সেভ'),
         h('button', { class: 'btn ghost sm', onclick: function () { if (confirm('পুরো টুর্নামেন্ট, ম্যাচ ও রেজিস্ট্রেশন মুছে যাবে। নিশ্চিত?')) scDelete(t); } }, '🗑 টুর্নামেন্ট মুছুন')));
     w.append(set);
     var rules = h('details', { class: 'home-panel sc-adm' }, h('summary', null, '🔐 Firestore রুলস (পুরোটা)'), h('p', { class: 'muted small' }, 'নিচের “কপি করুন” চাপুন, Firebase Console → Firestore → Rules-এ আগের সব মুছে পেস্ট করে Publish দিন। এতে আগের সব রুল + Solo Cup-এর রুল আছে।'), h('pre', { class: 'sc-pre' }, SC_RULES),
@@ -6894,11 +6962,23 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     [r.a, r.b].forEach(function (id) {
       var sc = [r.l1, r.l2].map(function (m) { return m && scDone(m) ? String(+(m.a === id ? m.as : m.bs)) : '·'; }).join(' · ');
       var pen = r.l3 && scDone(r.l3) ? ' (' + (r.l3.a === id ? +r.l3.as : +r.l3.bs) + ')' : '';
-      el.append(h('div', { class: 'sc-r' + (r.w === id ? ' w' : '') }, h('span', null, scNm(t, id)), h('b', null, sc + pen)));
+      el.append(h('div', { class: 'sc-r' + (r.w === id ? ' w' : r.w ? ' l' : '') }, h('span', null, scNm(t, id)), h('b', null, sc + pen)));
     });
     var note = r.w ? (r.l3 && scDone(r.l3) ? 'পেনাল্টিতে জিতেছে' : 'উত্তীর্ণ ✅') : r.need3 ? (r.l3 ? '🥅 পেনাল্টি ডিসাইডার বাকি' : '🥅 ১–১ — ৩য় ম্যাচ চালু হচ্ছে') : r.legs === 1 ? '১ লেগ শেষ' : r.legs === 2 ? '' : 'খেলা বাকি';
     if (note) el.append(h('div', { class: 'sc-dm2-f' }, note));
     return el;
+  }
+  function scFunnel(t, plan, by) {
+    var nodes = [], cur = -1, nums = [];
+    plan.forEach(function (pl, i) { var dn = 0; for (var j = 1; j <= pl.ties; j++) if (scTie(t, by, pl.stage, j).w) dn++; var started = SC.matches.some(function (m) { return m.stage === pl.stage && m.leg; }); nodes.push({ pl: pl, dn: dn, st: pl.ties > 0 && dn === pl.ties ? 'done' : started ? 'live' : 'next' }); if (cur < 0 && !(pl.ties > 0 && dn === pl.ties)) cur = i; });
+    var row = h('div', { class: 'fn-row' });
+    nodes.forEach(function (x, i) {
+      var en = x.pl.ties * 2, last = i === nodes.length - 1; nums.push(bn(en));
+      var ring = h('div', { class: 'fn-ring', style: '--p:' + (x.pl.ties ? Math.round(x.dn / x.pl.ties * 100) : 0) + '%' }, h('b', null, last ? '🏆' : bn(en)));
+      row.append(h('div', { class: 'fn-n ' + (i === cur ? 'cur' : x.st === 'done' ? 'done' : 'next') }, ring, h('small', null, scStL(x.pl.stage)), h('em', null, x.st === 'done' ? '✓ শেষ' : x.st === 'live' ? bn(x.dn) + '/' + bn(x.pl.ties) : last ? 'ফাইনাল' : 'আসছে')));
+      if (!last) row.append(h('div', { class: 'fn-ar' }, '›'));
+    });
+    return h('section', { class: 'fn' }, h('div', { class: 'fn-h' }, h('b', null, 'TOURNAMENT JOURNEY'), h('small', null, nums.slice(0, -1).join(' → ') + ' → 🏆')), row);
   }
   function scDuelBracket(t) {
     var by = {}; SC.matches.forEach(function (m) { if (m.leg) by[m.id] = m; });
@@ -6910,10 +6990,11 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       sd.order.forEach(function (id, i) { box.append(h('div', { class: 'sc-seed' + (i < sd.byes ? ' q' : '') }, h('em', null, bn(i + 1)), h('b', null, scNm(t, id)), h('small', null, i < sd.byes ? '⭐ সরাসরি ' + scStL(nx ? nx.stage : 'xf') : '⚔️ প্লে-ইন'))); });
       w.append(box);
     }
+    w.append(scFunnel(t, plan, by));
     plan.forEach(function (pl) {
       if (!SC.matches.some(function (m) { return m.stage === pl.stage && m.leg; })) return; any = true;
       var tl = [], dn = 0; for (var j = 1; j <= pl.ties; j++) { var r = scTie(t, by, pl.stage, j); if (r.w) dn++; if (r.l1) tl.push(r); }
-      var col = h('div', { class: 'sc-col sc-dcol' }, h('div', { class: 'sc-ct' }, scStL(pl.stage) + ' · ' + bn(dn) + '/' + bn(pl.ties)));
+      var col = h('div', { class: 'sc-col sc-dcol' }, h('div', { class: 'sc-ct sc-ct2' }, h('small', null, scEnSt(pl.stage)), h('b', null, scStL(pl.stage)), h('span', null, h('i', { style: 'width:' + Math.round(dn / Math.max(1, pl.ties) * 100) + '%' })), h('em', null, bn(pl.ties * 2) + ' জন · ' + bn(dn) + '/' + bn(pl.ties) + ' টাই শেষ')));
       if (dn === pl.ties && pl.ties > 0 && plan.indexOf(pl) < plan.length - 1) col.append(h('button', { type: 'button', class: 'btn ghost sm block', style: 'margin-bottom:8px', onclick: function () { scQualShare(t, pl, plan); } }, '🖼 উত্তীর্ণদের পোস্টার'));
       tl.forEach(function (r) { col.append(scDuelMini(t, r)); }); cols.append(col);
     });
