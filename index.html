@@ -5879,8 +5879,8 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       SC.tours = sn.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; }); SC.ready = true; scSync(); scRedraw();
     }, function (e) { console.error(e); SC.err = true; SC.ready = true; scRedraw(); });
   }
-  function scRedraw() { if ((S.tab === 'tournament' && S.tType === 'solo') || S.tab === 'home' || (S.tab === 'tournament' && !S.tType)) renderView(); }
-  /* হোম ও টুর্নামেন্ট-বাছাই পেজের উপরে ডেডলাইন ব্যানার */
+  function scRedraw() { if ((S.tab === 'tournament' && S.tType === 'solo') || S.tab === 'home' || false) renderView(); }
+  /* হোম পেজের উপরে ডেডলাইন ব্যানার */
   function scTopDl() { try { scListen(); var t = scCur(); return t && t.status !== 'done' ? scDeadline(t) : null; } catch (e) { return null; } }
   function scCur() {
     if (!SC.tours.length) return null;
@@ -6057,7 +6057,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
   function scDlText(ms) {
     var p = scDlParts(ms), wd = new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay(), h12 = p.hh % 12 || 12, hh = p.hh;
     var per = hh < 4 ? 'রাত' : hh < 6 ? 'ভোর' : hh < 12 ? 'সকাল' : hh < 15 ? 'দুপুর' : hh < 18 ? 'বিকাল' : hh < 20 ? 'সন্ধ্যা' : 'রাত';
-    return { day: SC_WD[wd] + ', ' + bn(p.d) + ' ' + SC_MO[p.mo - 1], time: per + ' ' + bn(h12) + ':' + (p.mi < 10 ? '০' : '') + bn(p.mi) + ' টা' };
+    return { day: SC_WD[wd] + ', ' + bn(p.d) + ' ' + SC_MO[p.mo - 1], time: per + ' ' + bn(h12) + ':' + (p.mi < 10 ? bn(0) : '') + bn(p.mi) + ' টা' };
   }
   function scDeadline(t) {
     var d = t.dl; if (!d || !d.at) return null;
@@ -6071,7 +6071,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       if (!document.body.contains(box)) { clearInterval(box._iv); return; }
       var ms = d.at - Date.now(), cls = 'dl' + (ms <= 0 ? ' over' : ms < 36e5 * 3 ? ' hot' : ms < 864e5 ? ' warm' : '');
       if (box.className !== cls) box.className = cls;
-      var a = Math.max(0, ms), z = function (n) { return (n < 10 ? '০' : '') + bn(n); };
+      var a = Math.max(0, ms), z = function (n) { return (n < 10 ? bn(0) : '') + bn(n); };
       seg.d.textContent = z(Math.floor(a / 864e5)); seg.h.textContent = z(Math.floor(a % 864e5 / 36e5)); seg.m.textContent = z(Math.floor(a % 36e5 / 6e4)); seg.s.textContent = z(Math.floor(a % 6e4 / 1e3));
       st.textContent = ms <= 0 ? '⛔ ডেডলাইন শেষ হয়ে গেছে' : ms < 36e5 * 3 ? '🔥 সময় প্রায় শেষ — এখনই ম্যাচ শেষ করুন!' : ms < 864e5 ? '🚨 আজকের মধ্যেই ম্যাচ শেষ করতে হবে!' : '⚠️ ডেডলাইনের আগেই ম্যাচ শেষ করতে হবে — দেরি করলে ফলাফল প্রভাবিত হতে পারে';
     }
@@ -8853,7 +8853,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (!S._tfWarm) { S._tfWarm = true; setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(function () { hpTfEnsure(); var t2 = document.getElementById('tfHost'); if (t2) t2.hidden = S.tab !== 'tournament' || S.tType !== 'auction'; }); }, 2500); }
     if (S.tab === 'fun' && S.spin.busy) return;
     var af = document.activeElement, keepId = af && af.getAttribute && af.getAttribute('data-sid'), keepPos = keepId ? af.selectionStart : 0;
-    var dlTop = (S.tab === 'home' || (S.tab === 'tournament' && !S.tType)) ? scTopDl() : null; if (dlTop) v.append(dlTop);
+    var dlTop = S.tab === 'home' ? scTopDl() : null; if (dlTop) v.append(dlTop);
     v.append(S.tab === 'ballon' ? bdView() : S.tab === 'signings' ? nsView() : S.tab === 'tournament' ? tournamentView() : S.tab === 'home' ? homeView() : S.tab === 'board' ? viewBoard() : S.tab === 'power' ? powerView() : S.tab === 'poster' ? posterView() : S.tab === 'pass' ? passView() :  S.tab === 'add' ? viewAdd() : S.tab === 'hall' ? viewHall() : S.tab === 'fun' ? viewFun() : S.tab === 'moments' ? viewMoments() : S.tab === 'team' ? teamView() : S.tab === 'market' ? marketView() : S.tab === 'fantasy' ? fanView() : S.tab === 'feed' ? feedView() : S.tab === 'notifs' ? ntcView() : viewPlayers());
     snbStagger();
     var cs = v.querySelector('.chips.scroll'); if (cs) cs.scrollTop = S.chipScroll || 0;
