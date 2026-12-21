@@ -5879,7 +5879,9 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       SC.tours = sn.docs.map(function (d) { var x = d.data(); x.id = d.id; return x; }); SC.ready = true; scSync(); scRedraw();
     }, function (e) { console.error(e); SC.err = true; SC.ready = true; scRedraw(); });
   }
-  function scRedraw() { if (S.tab === 'tournament' && S.tType === 'solo') renderView(); }
+  function scRedraw() { if ((S.tab === 'tournament' && S.tType === 'solo') || S.tab === 'home' || (S.tab === 'tournament' && !S.tType)) renderView(); }
+  /* হোম ও টুর্নামেন্ট-বাছাই পেজের উপরে ডেডলাইন ব্যানার */
+  function scTopDl() { try { scListen(); var t = scCur(); return t && t.status !== 'done' ? scDeadline(t) : null; } catch (e) { return null; } }
   function scCur() {
     if (!SC.tours.length) return null;
     var f = SC.tid && SC.tours.filter(function (t) { return t.id === SC.tid; })[0];
@@ -6969,16 +6971,22 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     return el;
   }
   function scFunnel(t, plan, by) {
-    var nodes = [], cur = -1, nums = [];
-    plan.forEach(function (pl, i) { var dn = 0; for (var j = 1; j <= pl.ties; j++) if (scTie(t, by, pl.stage, j).w) dn++; var started = SC.matches.some(function (m) { return m.stage === pl.stage && m.leg; }); nodes.push({ pl: pl, dn: dn, st: pl.ties > 0 && dn === pl.ties ? 'done' : started ? 'live' : 'next' }); if (cur < 0 && !(pl.ties > 0 && dn === pl.ties)) cur = i; });
-    var row = h('div', { class: 'fn-row' });
-    nodes.forEach(function (x, i) {
-      var en = x.pl.ties * 2, last = i === nodes.length - 1; nums.push(bn(en));
-      var ring = h('div', { class: 'fn-ring', style: '--p:' + (x.pl.ties ? Math.round(x.dn / x.pl.ties * 100) : 0) + '%' }, h('b', null, last ? '🏆' : bn(en)));
-      row.append(h('div', { class: 'fn-n ' + (i === cur ? 'cur' : x.st === 'done' ? 'done' : 'next') }, ring, h('small', null, scStL(x.pl.stage)), h('em', null, x.st === 'done' ? '✓ শেষ' : x.st === 'live' ? bn(x.dn) + '/' + bn(x.pl.ties) : last ? 'ফাইনাল' : 'আসছে')));
-      if (!last) row.append(h('div', { class: 'fn-ar' }, '›'));
+    var list = [], cur = -1, nums = [];
+    plan.forEach(function (pl, i) {
+      var dn = 0; for (var j = 1; j <= pl.ties; j++) if (scTie(t, by, pl.stage, j).w) dn++;
+      var started = SC.matches.some(function (m) { return m.stage === pl.stage && m.leg; }), done = pl.ties > 0 && dn === pl.ties;
+      list.push({ n: pl.ties * 2, lab: scStL(pl.stage), prog: pl.ties ? Math.round(dn / pl.ties * 100) : 0, st: done ? 'done' : started ? 'live' : 'next', sub: done ? '✓ শেষ' : started ? bn(dn) + '/' + bn(pl.ties) : i === plan.length - 1 ? 'ফাইনাল' : 'আসছে', fin: i === plan.length - 1 });
+      if (cur < 0 && !done) cur = list.length - 1;
+      if (plan[i + 1] && plan[i + 1].kind === 'pi') list.push({ n: pl.ties, lab: 'উত্তীর্ণ', prog: done ? 100 : 0, st: done ? 'done' : 'next', sub: done ? '✓ নিশ্চিত' : 'আসছে' });
     });
-    return h('section', { class: 'fn' }, h('div', { class: 'fn-h' }, h('b', null, 'TOURNAMENT JOURNEY'), h('small', null, nums.slice(0, -1).join(' → ') + ' → 🏆')), row);
+    var row = h('div', { class: 'fn-row' });
+    list.forEach(function (x, i) {
+      nums.push(bn(x.n));
+      row.append(h('div', { class: 'fn-n ' + (i === cur ? 'cur' : x.st === 'done' ? 'done' : 'next') }, h('div', { class: 'fn-ring', style: '--p:' + x.prog + '%' }, h('b', null, x.fin ? '🏆' : bn(x.n))), h('small', null, x.lab), h('em', null, x.sub)));
+      if (i < list.length - 1) row.append(h('div', { class: 'fn-ar' }, '›'));
+    });
+    nums.pop();
+    return h('section', { class: 'fn' }, h('div', { class: 'fn-h' }, h('b', null, 'JOURNEY'), h('small', null, nums.join(' → ') + ' → 🏆')), row);
   }
   function scDuelBracket(t) {
     var by = {}; SC.matches.forEach(function (m) { if (m.leg) by[m.id] = m; });
@@ -8845,6 +8853,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (!S._tfWarm) { S._tfWarm = true; setTimeout(function () { (window.requestIdleCallback || function (f) { f(); })(function () { hpTfEnsure(); var t2 = document.getElementById('tfHost'); if (t2) t2.hidden = S.tab !== 'tournament' || S.tType !== 'auction'; }); }, 2500); }
     if (S.tab === 'fun' && S.spin.busy) return;
     var af = document.activeElement, keepId = af && af.getAttribute && af.getAttribute('data-sid'), keepPos = keepId ? af.selectionStart : 0;
+    var dlTop = (S.tab === 'home' || (S.tab === 'tournament' && !S.tType)) ? scTopDl() : null; if (dlTop) v.append(dlTop);
     v.append(S.tab === 'ballon' ? bdView() : S.tab === 'signings' ? nsView() : S.tab === 'tournament' ? tournamentView() : S.tab === 'home' ? homeView() : S.tab === 'board' ? viewBoard() : S.tab === 'power' ? powerView() : S.tab === 'poster' ? posterView() : S.tab === 'pass' ? passView() :  S.tab === 'add' ? viewAdd() : S.tab === 'hall' ? viewHall() : S.tab === 'fun' ? viewFun() : S.tab === 'moments' ? viewMoments() : S.tab === 'team' ? teamView() : S.tab === 'market' ? marketView() : S.tab === 'fantasy' ? fanView() : S.tab === 'feed' ? feedView() : S.tab === 'notifs' ? ntcView() : viewPlayers());
     snbStagger();
     var cs = v.querySelector('.chips.scroll'); if (cs) cs.scrollTop = S.chipScroll || 0;
