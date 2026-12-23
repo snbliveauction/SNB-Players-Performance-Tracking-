@@ -6419,10 +6419,38 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     });
   }
   function scLightbox(src) { var o = h('div', { class: 'sc-lb', onclick: function () { o.remove(); } }, h('img', { src: src, alt: '' }), h('button', { type: 'button', class: 'sc-lbx' }, '✕')); document.body.append(o); }
+  /* অ্যাডমিন: ম্যানুয়ালি যোগ করা (বা ছবি ছাড়া) প্লেয়ারের ছবি দেওয়া/বদলানো */
+  function scPhotoAdmin(t) {
+    var box = h('details', { class: 'card', style: 'margin-top:12px;padding:12px' }, h('summary', { style: 'cursor:pointer;font-weight:800' }, '📸 প্লেয়ারের ছবি দিন / বদলান'));
+    var q = h('input', { type: 'search', placeholder: 'নাম দিয়ে খুঁজুন…', style: 'margin:10px 0' }), list = h('div', { style: 'display:grid;gap:8px' });
+    function save(p, file, btn) {
+      btn.disabled = true; btn.textContent = '⏳ আপলোড…';
+      scPhoto(file).then(function (photo) {
+        return scThumb(photo).then(function (thumb) {
+          var cur = scCur() || t, rid = p.rid, job = Promise.resolve();
+          if (rid) job = S.db.collection('soloRegs').doc(rid).set({ photo: photo }, { merge: true });
+          else { var ref = S.db.collection('soloRegs').doc(); rid = ref.id; job = ref.set({ tid: t.id, name: p.n, club: p.club || 'Manual', photo: photo, post: 'Admin manual photo', uid: 'admin', dev: 'admin', trx: '', status: 'pending', ts: Date.now() }).then(function () { return ref.set({ status: 'confirmed' }, { merge: true }); }); }
+          return job.then(function () { return S.db.collection('soloTours').doc(t.id).set({ parts: (cur.parts || []).map(function (x) { return x.id === p.id ? Object.assign({}, x, { rid: rid, ph: thumb }) : x; }) }, { merge: true }); });
+        });
+      }).then(function () { delete scHd[p.n]; toast('ছবি সেভ হয়েছে ✅'); }).catch(function (e) { btn.disabled = false; btn.textContent = '📷 আবার চেষ্টা'; writeFail(e); });
+    }
+    function draw() {
+      var cur = scCur() || t, k = scNorm(q.value || ''), ps = (cur.parts || []).filter(function (p) { return !k || scNorm(p.n).indexOf(k) >= 0; }).sort(function (a, b) { return (a.ph ? 1 : 0) - (b.ph ? 1 : 0); }).slice(0, 15);
+      list.replaceChildren();
+      ps.forEach(function (p) {
+        var fi = h('input', { type: 'file', accept: 'image/*', style: 'display:none' }), btn = h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { fi.click(); } }, p.ph ? '📷 বদলান' : '📷 ছবি দিন');
+        fi.onchange = function () { if (fi.files[0]) save(p, fi.files[0], btn); };
+        list.append(h('div', { class: 'row', style: 'align-items:center;gap:10px' }, p.ph ? h('img', { src: p.ph, alt: '', style: 'width:42px;height:42px;border-radius:50%;object-fit:cover' }) : h('span', { style: 'width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:rgba(255,180,58,.2)' }, '⚠️'), h('b', { style: 'flex:1;min-width:0' }, p.n), fi, btn));
+      });
+      if (!ps.length) list.append(h('p', { class: 'muted' }, 'কোনো প্লেয়ার পাওয়া যায়নি'));
+    }
+    q.oninput = draw; box.addEventListener('toggle', function () { if (box.open) draw(); }); box.append(q, list);
+    return box;
+  }
   function scPhoto(file) {
     return new Promise(function (res, rej) {
       var fr = new FileReader(); fr.onerror = rej;
-      fr.onload = function () { var im = new Image(); im.onerror = rej; im.onload = function () { var s = Math.min(im.width, im.height), c = document.createElement('canvas'), n = Math.min(640, s); c.width = c.height = n; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; var z = 0, sx = (im.width - s) / 2, sy = (im.height - s) / 2 - s * 0.06; x.fillStyle = '#111'; x.fillRect(0, 0, n, n); x.drawImage(im, sx, Math.max(0, sy), s, s, 0, 0, n, n); res(c.toDataURL('image/jpeg', 0.82)); }; im.src = fr.result; };
+      fr.onload = function () { var im = new Image(); im.onerror = rej; im.onload = function () { var s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2 - s * 0.06, enc = function (n, q) { var c = document.createElement('canvas'); c.width = c.height = n; var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.fillStyle = '#111'; x.fillRect(0, 0, n, n); x.drawImage(im, sx, Math.max(0, sy), s, s, 0, 0, n, n); return c.toDataURL('image/jpeg', q); }, n = Math.min(640, s), out = enc(n, 0.82); /* Firestore রুলসের সীমা ৯০,০০০ অক্ষর */ while (out.length > 85000 && n > 200) { n = Math.round(n * 0.88); out = enc(n, 0.8); } res(out); }; im.src = fr.result; };
       fr.readAsDataURL(file);
     });
   }
@@ -6753,6 +6781,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     });
     if (regs.length) rsec.append(h('button', { class: 'btn ghost sm', style: 'margin-top:10px', onclick: function () { var rows = [['নাম', 'ক্লাব', 'গ্রুপ পোস্ট', 'User ID', 'Device', 'WhatsApp(পুরনো)', 'TrxID', 'স্ট্যাটাস']].concat(regs.map(function (r) { return [r.name, r.club || '', r.post || '', r.uid || '', r.dev || '', r.wa || '', r.trx || '', r.status]; })); var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n'); try { navigator.clipboard.writeText(csv); toast('CSV কপি হয়েছে — Sheets-এ পেস্ট করুন'); } catch (e) { toast('কপি হয়নি'); } } }, '📋 সব তথ্য CSV কপি'));
     w.append(rsec);
+    w.append(scPhotoAdmin(t));
     /* manual add */
     if (t.status === 'reg') {
       var sel = h('select', null, h('option', { value: '' }, 'ক্লাব প্লেয়ার যোগ…')); S.players.forEach(function (p) { sel.append(h('option', { value: p.name }, p.name)); });
