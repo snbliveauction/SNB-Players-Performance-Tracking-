@@ -1181,6 +1181,10 @@ body { background-image: radial-gradient(900px 500px at 85% -10%, rgba(231,194,1
 .gb-sum { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
 .gb-st { padding:12px 6px; border-radius:16px; text-align:center; background:linear-gradient(165deg,#1a222d,#0e141b); border:1px solid rgba(231,194,106,.2); }
 .gb-st b { display:block; font:800 22px/1.1 var(--f-display); color:#F6DD8E; } .gb-st small { display:block; margin-top:4px; font-size:11.5px; color:#8fa0ad; }
+.pssr { display:grid; gap:6px; margin-top:6px; }
+.pssr-i { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:inherit; text-align:left; }
+.pssr-i img, .pssr-n { width:38px; height:38px; border-radius:50%; object-fit:cover; flex:none; display:grid; place-items:center; background:rgba(255,255,255,.12); font-weight:800; }
+.pssr-i b { flex:1; min-width:0; } .pssr-i small { opacity:.65; }
 .dl { position:relative; margin:0 0 14px; padding:22px 14px 14px; border-radius:20px; border:1.5px solid #ffb43a; background:radial-gradient(120% 90% at 100% 0%,rgba(255,93,60,.24),transparent 60%),linear-gradient(160deg,#1a1410,#0a0f15); box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 26px rgba(255,150,40,.18); overflow:hidden; text-align:center; }
 .dl::before { content:""; position:absolute; left:0; right:0; top:0; height:9px; background:repeating-linear-gradient(-45deg,#ffb43a 0 12px,#14100c 12px 24px); }
 .dl-top { display:flex; align-items:center; gap:10px; text-align:left; }
@@ -4562,8 +4566,36 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     return psBlob(cv);
   }
 
+  /* ১৬:৯ থাম্বনেইল (লাইভ স্ট্রিম / প্রিজম / ইউটিউব) — ম্যাচ ডে ও রেজাল্ট টেমপ্লেটের জন্য */
+  async function psThumbVS(o, W, H, I) {
+    var cv = psCanvas(W, H), x = cv.getContext('2d'), cx = W / 2, Lc = o.pair[0], Rc = o.pair[1], ph = 800, py = 160;
+    x.fillStyle = '#050505'; x.fillRect(0, 0, W, H);
+    [[0.04, Lc], [0.96, Rc]].forEach(function (g) { var rg = x.createRadialGradient(W * g[0], H * 0.8, 20, W * g[0], H * 0.8, W * 0.5); rg.addColorStop(0, psA(g[1], 0.75)); rg.addColorStop(0.45, psA(g[1], 0.28)); rg.addColorStop(1, psA(g[1], 0)); x.fillStyle = rg; x.fillRect(0, 0, W, H); });
+    x.save(); x.strokeStyle = 'rgba(255,255,255,0.035)'; x.lineWidth = 2; for (var d = -H; d < W; d += 30) { x.beginPath(); x.moveTo(d, H); x.lineTo(d + H * 0.58, 0); x.stroke(); } x.restore();
+    psSide(x, I.ia, 40, py + 40, 700, ph, Lc, o.a.name, 0, cx - 120); psSide(x, I.ib, W - 740, py + 40, 700, ph, Rc, o.b.name, cx + 120, W - cx - 120 + 0);
+    var vg = x.createRadialGradient(cx, H * 0.5, H * 0.3, cx, H * 0.5, W * 0.62); vg.addColorStop(0, 'rgba(0,0,0,0.75)'); vg.addColorStop(0.6, 'rgba(0,0,0,0.25)'); vg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
+    [[60, Lc], [W - 60, Rc]].forEach(function (z, i) { x.save(); x.strokeStyle = psA(z[1], 0.85); x.lineWidth = 3; x.beginPath(); [[0, 70], [-26, 260], [14, 440], [-32, 620], [10, 800], [-20, 1010]].forEach(function (p, j) { var px = z[0] + (i ? -p[0] : p[0]); j ? x.lineTo(px, p[1]) : x.moveTo(px, p[1]); }); x.stroke(); x.restore(); });
+    if (I.logo) { var s0 = Math.min(300 / I.logo.width, 280 / I.logo.height); x.drawImage(I.logo, cx - I.logo.width * s0 / 2, 36, I.logo.width * s0, I.logo.height * s0); }
+    x.textAlign = 'center'; x.save(); x.shadowColor = 'rgba(0,0,0,0.75)'; x.shadowBlur = 16; x.shadowOffsetY = 8; psLs(x, 3); var tg = psTxt(x, o.tag || '', 760, 112, 800); x.fillStyle = psFoil(x, 300, 420); x.fillText(tg, cx, 408); x.restore(); psLs(x, 0);
+    if (o.sub) { x.fillStyle = '#fff'; psLs(x, 20); var ss = psTxt(x, o.sub, 700, 32, 800); x.fillText(ss, cx + 10, 462); psLs(x, 0); }
+    /* মাঝখানের VS / স্কোর — প্রিজমের "Please wait" লেখার জন্য y 480–590 ফাঁকা */
+    x.save(); x.shadowColor = 'rgba(0,0,0,0.8)'; x.shadowBlur = 20; x.shadowOffsetY = 10; var mid = psMidTxt(o); psLs(x, 2); var ms = fitFont(x, mid, 520, 230, 800, PS_NUM); x.fillStyle = psFoil(x, 600, 830); x.fillText(mid, cx, 600 + ms * 0.78); x.restore(); psLs(x, 0);
+    function hex(bx, col, name, role, win) {
+      var w = 540, h2 = 98, by = H - 150, pts = [[bx + 34, by], [bx + w - 34, by], [bx + w, by + h2 / 2], [bx + w - 34, by + h2], [bx + 34, by + h2], [bx, by + h2 / 2]];
+      x.save(); pPoly(x, pts); var g = x.createLinearGradient(0, by, 0, by + h2); g.addColorStop(0, psMix(col, '#000000', 0.55)); g.addColorStop(1, psMix(col, '#000000', 0.88)); x.fillStyle = g; x.fill(); x.lineWidth = 4; x.strokeStyle = win ? '#F2C14E' : psFoil(x, by, by + h2); x.stroke(); x.restore();
+      x.fillStyle = '#fff'; x.textAlign = 'center'; psLs(x, 2); var nn = psTxt(x, name || '', w - 110, 54, 800); x.fillText(nn, bx + w / 2, by + h2 / 2 + 19); psLs(x, 0);
+      if (role) { x.font = '800 22px ' + PS_NUM; psLs(x, 6); var rw = x.measureText(String(role).toUpperCase()).width + 30; x.fillStyle = '#F2C14E'; x.fillRect(bx + w / 2 - rw / 2, by - 40, rw, 34); x.fillStyle = '#050505'; x.fillText(String(role).toUpperCase(), bx + w / 2 + 3, by - 15); psLs(x, 0); }
+    }
+    hex(42, Lc, o.a.name, o.roleA, o.win === 'a'); hex(W - 42 - 540, Rc, o.b.name, o.roleB, o.win === 'b');
+    x.textAlign = 'center';
+    if (o.tagline) { x.fillStyle = '#F2C14E'; psLs(x, 9); var tl = psTxt(x, o.tagline, 780, 42, 800); x.fillText(tl, cx + 5, H - 98); psLs(x, 0); }
+    if (o.dateline) { x.fillStyle = 'rgba(255,255,255,0.8)'; psLs(x, 10); var dl = psTxt(x, o.dateline, 780, 28, 700); x.fillText(dl, cx + 5, H - 54); psLs(x, 0); }
+    x.save(); x.lineWidth = 3; x.strokeStyle = psFoil(x, 0, H); x.globalAlpha = 0.7; x.strokeRect(24, 24, W - 48, H - 48); x.globalAlpha = 0.25; x.lineWidth = 1; x.strokeRect(36, 36, W - 72, H - 72); x.restore();
+    return psBlob(cv);
+  }
   async function psVS(o, W, H) {
     var I = { ia: await psLoad(o.a.src), ib: await psLoad(o.b.src), logo: (o.logoSrc ? await psLoad(o.logoSrc) : null) || await psLoad(LOGO), lite: !!o.logoSrc };
+    if (o.thumb) return psThumbVS(o, W, H, I);
     var fn = { royal: psVSroyal, neon: psVSneon, fire: psVSfire, grand: psVSgrand, arena: psVSarena, duel: psVSduel }[o.style] || psVSsplit;
     return fn(o, W, H, I);
   }
@@ -4985,12 +5017,12 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     return S.ps;
   }
   async function psRender(P) {
-    var W = 1080, H = P.fmt === 'story' ? 1920 : 1350, f = P.f[P.tpl], AC = PS_ACC[P.acc][1], my = ++P.tick, sty = PS_STY[P.tpl][P.st[P.tpl]][0];
+    var thumb = P.fmt === 'thumb' && (P.tpl === 'vs' || P.tpl === 'result'), W = thumb ? 1920 : 1080, H = thumb ? 1080 : P.fmt === 'story' ? 1920 : 1350, f = P.f[P.tpl], AC = PS_ACC[P.acc][1], my = ++P.tick, sty = PS_STY[P.tpl][P.st[P.tpl]][0];
     await ensureFonts();
     var blob;
     var pair = PS_PAIR[P.acc];
-    if (P.tpl === 'vs') blob = await psVS({ AC: AC, fit: P.fit, style: sty, pair: pair, logoSrc: P.src.lg, tag: f.tag, a: { name: f.aName, src: P.src.a }, b: { name: f.bName, src: P.src.b }, mid: 'VS', win: null, roleA: f.aRole, roleB: f.bRole, sub: f.venue, tagline: f.note, dateline: [f.date, f.time].filter(Boolean).join('  •  '), l1: [f.date, f.time].filter(Boolean).join('  ·  '), l2: f.venue, l3: f.note }, W, H);
-    else if (P.tpl === 'result') { var as = parseInt(f.aScore, 10), bs = parseInt(f.bScore, 10), win = (isNaN(as) || isNaN(bs) || as === bs) ? null : (as > bs ? 'a' : 'b'); blob = await psVS({ AC: AC, fit: P.fit, style: sty, pair: pair, logoSrc: P.src.lg, tag: f.tag, a: { name: f.aName, src: P.src.a }, b: { name: f.bName, src: P.src.b }, mid: (f.aScore || '0') + ' - ' + (f.bScore || '0'), sa: f.aScore || '0', sb: f.bScore || '0', win: win, roleA: win === 'a' ? 'WINNER' : '', roleB: win === 'b' ? 'WINNER' : '', sub: f.l2, tagline: f.l1, dateline: f.note, l1: f.l1, l2: f.l2, l3: f.note }, W, H); }
+    if (P.tpl === 'vs') blob = await psVS({ thumb: thumb, AC: AC, fit: P.fit, style: sty, pair: pair, logoSrc: P.src.lg, tag: f.tag, a: { name: f.aName, src: P.src.a }, b: { name: f.bName, src: P.src.b }, mid: 'VS', win: null, roleA: f.aRole, roleB: f.bRole, sub: f.venue, tagline: f.note, dateline: [f.date, f.time].filter(Boolean).join('  •  '), l1: [f.date, f.time].filter(Boolean).join('  ·  '), l2: f.venue, l3: f.note }, W, H);
+    else if (P.tpl === 'result') { var as = parseInt(f.aScore, 10), bs = parseInt(f.bScore, 10), win = (isNaN(as) || isNaN(bs) || as === bs) ? null : (as > bs ? 'a' : 'b'); blob = await psVS({ thumb: thumb, AC: AC, fit: P.fit, style: sty, pair: pair, logoSrc: P.src.lg, tag: f.tag, a: { name: f.aName, src: P.src.a }, b: { name: f.bName, src: P.src.b }, mid: (f.aScore || '0') + ' - ' + (f.bScore || '0'), sa: f.aScore || '0', sb: f.bScore || '0', win: win, roleA: win === 'a' ? 'WINNER' : '', roleB: win === 'b' ? 'WINNER' : '', sub: f.l2, tagline: f.l1, dateline: f.note, l1: f.l1, l2: f.l2, l3: f.note }, W, H); }
     else if (P.tpl === 'spot') blob = await psSpot({ AC: AC, fit: P.fit, style: sty, photo: P.src.m, l1: f.h1, l2: f.h2, name: f.name, num: f.num, bigVal: f.bigVal, bigLab: f.bigLab, pill: f.pill, tag: f.tag, tagLab: f.tagLab, stats: [[f.s1l, f.s1v], [f.s2l, f.s2v], [f.s3l, f.s3v], [f.s4l, f.s4v]].filter(function (r) { return r[1] !== '' && r[1] != null; }) }, W, H);
     else blob = await psAnn({ AC: AC, fit: P.fit, style: sty, photo: P.src.m, tag: f.tag, title: [f.t1, f.t2, f.t3], sub: f.sub, body: [f.b1, f.b2, f.b3], date: f.date, time: f.time, venue: f.venue }, W, H);
     if (my !== P.tick) return null;
@@ -5046,11 +5078,16 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     var slots = h('div', { class: 'psslots' });
     T[3].forEach(function (sl) {
       var nameKey = sl[0] === 'a' ? 'aName' : sl[0] === 'b' ? 'bName' : P.tpl === 'spot' ? 'name' : null, saved = psSaved();
-      var sel = h('select', { 'aria-label': 'প্লেয়ার থেকে ছবি নিন', onchange: function (e) {
-        var v = e.target.value, p = v.indexOf('s:') === 0 ? psSaved()[+v.slice(2)] : S.players.get(v); if (!p) return; P.src[sl[0]] = p.photo || null; delete P.orig[sl[0]]; P.cm[sl[0]] = ''; if (nameKey) f[nameKey] = p.name; if (P.tpl === 'spot' && p.number) f.num = String(p.number); renderView(); if (P.auto) psAuto(P, sl[0]);
-      } }, h('option', { value: '' }, 'ক্লাবের প্লেয়ার / সেভ করা থেকে নিন…'));
-      if (saved.length) { var og = h('optgroup', { label: 'সেভ করা' }); saved.forEach(function (sv, i) { og.append(h('option', { value: 's:' + i }, sv.name)); }); sel.append(og); }
-      var og2 = h('optgroup', { label: 'ক্লাব প্লেয়ার' }); sortedPlayers().forEach(function (e) { og2.append(h('option', { value: e[0] }, e[1].name)); }); sel.append(og2);
+      var pickP = function (p) { if (!p) return; P.src[sl[0]] = p.photo || null; delete P.orig[sl[0]]; P.cm[sl[0]] = ''; if (nameKey) f[nameKey] = p.name; if (P.tpl === 'spot' && p.number) f.num = String(p.number); renderView(); if (P.auto) psAuto(P, sl[0]); };
+      var nz = function (x) { return String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(); }, res = h('div', { class: 'pssr' }), q = h('input', { type: 'search', placeholder: '🔍 নাম লিখে খুঁজুন (ক্লাব প্লেয়ার / সেভ করা)', 'aria-label': 'প্লেয়ার খুঁজুন' });
+      var draw = function () {
+        var k = nz(q.value); res.replaceChildren(); if (!k) return;
+        var all = []; saved.forEach(function (sv) { all.push({ p: sv, tag: '💾 সেভ করা' }); }); sortedPlayers().forEach(function (e) { all.push({ p: e[1], tag: 'ক্লাব' }); });
+        var m = all.filter(function (x) { return nz(x.p.name).indexOf(k) >= 0; }).slice(0, 8);
+        if (!m.length) res.append(h('p', { class: 'muted small' }, 'কাউকে পাওয়া যায়নি — নাম নিচের ঘরে লিখে ছবি আপলোড করুন'));
+        m.forEach(function (x) { res.append(h('button', { type: 'button', class: 'pssr-i', onclick: function () { pickP(x.p); } }, x.p.photo ? h('img', { src: x.p.photo, alt: '' }) : h('span', { class: 'pssr-n' }, initial(x.p.name)), h('b', null, x.p.name), h('small', null, x.tag))); });
+      };
+      q.oninput = draw; var sel = h('div', null, q, res);
       var nin = nameKey ? h('input', { type: 'text', value: f[nameKey] || '', placeholder: 'নাম লিখুন (যে কেউ হতে পারে)', 'aria-label': 'নাম', oninput: function (e) { f[nameKey] = e.target.value; again(); } }) : null;
       var file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: function (e) { var fl = e.target.files && e.target.files[0]; if (!fl) return; psPick(fl, function (d) { P.src[sl[0]] = d; delete P.orig[sl[0]]; P.cm[sl[0]] = ''; renderView(); if (P.auto) psAuto(P, sl[0]); }); } });
       var th = h('div', { class: 'psth' }); if (P.src[sl[0]]) th.style.backgroundImage = 'url("' + P.src[sl[0]] + '")';
@@ -5062,7 +5099,8 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
     PS_ACC.forEach(function (a, i) { sw.append(h('button', { type: 'button', class: 'psdot', 'aria-label': a[0], 'aria-pressed': P.acc === i ? 'true' : 'false', style: 'background:' + a[1], onclick: function () { P.acc = i; renderView(); } })); });
     var fmt = h('div', { class: 'seg', role: 'group', 'aria-label': 'মাপ' },
       h('button', { 'aria-pressed': P.fmt === 'post' ? 'true' : 'false', onclick: function () { P.fmt = 'post'; renderView(); } }, 'পোস্ট 4:5'),
-      h('button', { 'aria-pressed': P.fmt === 'story' ? 'true' : 'false', onclick: function () { P.fmt = 'story'; renderView(); } }, 'স্টোরি 9:16'));
+      h('button', { 'aria-pressed': P.fmt === 'story' ? 'true' : 'false', onclick: function () { P.fmt = 'story'; renderView(); } }, 'স্টোরি 9:16'),
+      h('button', { 'aria-pressed': P.fmt === 'thumb' ? 'true' : 'false', onclick: function () { P.fmt = 'thumb'; renderView(); } }, 'থাম্বনেইল 16:9'));
     var fit = h('div', { class: 'seg', role: 'group', 'aria-label': 'ছবির ধরন' },
       h('button', { 'aria-pressed': P.fit === 'cover' ? 'true' : 'false', onclick: function () { P.fit = 'cover'; renderView(); } }, 'ফটো (ভরাট)'),
       h('button', { 'aria-pressed': P.fit === 'contain' ? 'true' : 'false', onclick: function () { P.fit = 'contain'; renderView(); } }, 'লোগো (পুরো)'));
@@ -5076,7 +5114,7 @@ html[data-theme="light"] .hx-ph0{opacity:.5}
       h('section', { class: 'card panel' }, h('h3', null, 'ডিজাইন'), styl),
       h('section', { class: 'card panel' }, h('h3', null, 'ছবি ও নাম'), autoBox, slots),
       h('section', { class: 'card panel psform' }, h('h3', null, 'লেখা'), grid),
-      h('section', { class: 'card panel' }, h('h3', null, 'স্টাইল'), sw, h('div', { class: 'psrow' }, fmt, fit)),
+      h('section', { class: 'card panel' }, h('h3', null, 'স্টাইল'), sw, h('div', { class: 'psrow' }, fmt, fit), (P.fmt === 'thumb' && P.tpl !== 'vs' && P.tpl !== 'result') ? h('p', { class: 'muted small' }, '16:9 থাম্বনেইল শুধু "ম্যাচ ডে" ও "রেজাল্ট" টেমপ্লেটে — এখানে পোস্ট সাইজে দেখাচ্ছে।') : (P.fmt === 'thumb' ? h('p', { class: 'muted small' }, '📺 লাইভ স্ট্রিম/প্রিজমের জন্য ১৯২০×১০৮০ — প্রিজমের লেখা বসার জন্য মাঝখানে ফাঁকা রাখা হয়েছে।') : null)),
       h('section', { class: 'card panel' }, h('h3', null, 'প্রিভিউ'), h('div', { class: 'preview' }, img), st, acts));
   }
   async function drawCard(card) {
