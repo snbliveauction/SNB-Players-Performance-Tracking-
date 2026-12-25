@@ -7108,7 +7108,7 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
       h('li', null, 'যে বেশি ম্যাচ জিতবে সে পরের রাউন্ডে উঠবে (২-০, অথবা ১ জয় + ১ ড্র)।'),
       h('li', null, 'দুজনের জয় সমান হলে (১-১ বা ২ ড্র) ', h('b', null, '৩য় ম্যাচ = পেনাল্টি শুটআউট'), '; জয়ী সরাসরি পরের রাউন্ডে।'),
       h('li', null, 'প্রতি রাউন্ডে প্রত্যেকে শুধু একটাই টাই (২ লেগ) খেলবে।'),
-      h('li', null, h('b', null, 'প্রতিটা রাউন্ডের আগে নতুন করে লাইভ র‍্যান্ডম ড্র'), ' — জয়ীদের মধ্য থেকে কে কার প্রতিপক্ষ, ড্র-তেই ঠিক হবে। হোম/অ্যাওয়েও ড্র-র ক্রমে।'));
+      h('li', null, h('b', null, 'প্রতিটা রাউন্ডের আগে নতুন করে লাইভ র‍্যান্ডম ড্র'), ' — জয়ীদের মধ্য থেকে কে কার প্রতিপক্ষ, ড্র-তেই ঠিক হবে। হোম/অ্যাওয়েও ড্র-র ক্রমে।'), h('li', null, h('b', null, 'ব্যতিক্রম: প্লে-ইনে র‍্যান্ডম ড্র নেই'), ' — র‍্যাংক অনুযায়ী প্রতিপক্ষ ঠিক হয় (যেমন ৪ নম্বর বনাম ৫ নম্বর)। প্লে-ইন শেষে ৪ জন নিশ্চিত হলে সেমিফাইনালের লাইভ র‍্যান্ডম ড্র।'));
     d.append(ul, h('p', { class: 'muted small' }, 'রাউন্ডের ধাপ: ' + path + ' জন'));
     if (pi) d.append(h('p', null, h('b', null, 'প্লে-ইন: '), bn(pi.n) + ' জন থাকলে সবার পারফরম্যান্স র‍্যাংক হবে (পয়েন্ট → গোল ব্যবধান → করা গোল)। সেরা ' + bn(pi.byes) + ' জন সরাসরি ' + scStL(plan[plan.indexOf(pi) + 1] ? plan[plan.indexOf(pi) + 1].stage : 'xf') + '-এ যাবে, নিচের ' + bn(pi.n - pi.byes) + ' জন প্লে-ইন খেলবে — এটাই ভালো খেলার পুরস্কার। র‍্যাংক দেখুন: স্ট্যাটস → Golden Ball।'));
     return d;
@@ -7117,8 +7117,8 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
   function scDuelBuild(item, pool, shuffle) {
     var ties = [], direct = [], seed = null, k, o;
     if (item.kind === 'pi') {
-      direct = pool.slice(0, item.byes); o = pool.slice(item.byes); if (shuffle) o = scShuf(o);
-      for (k = 1; k <= item.ties; k++) ties.push({ idx: k, a: o[2 * k - 2], b: o[2 * k - 1] });
+      direct = pool.slice(0, item.byes); o = pool.slice(item.byes); /* প্লে-ইন র‍্যান্ডম নয়: র‍্যাংক অনুযায়ী (সেরা বনাম সবচেয়ে নিচের) */
+      for (k = 1; k <= item.ties; k++) ties.push({ idx: k, a: o[k - 1], b: o[o.length - k] });
       seed = { order: pool.slice(), n: item.n, P: item.P, byes: item.byes };
     } else {
       o = shuffle ? scShuf(pool) : pool.slice();
@@ -7164,6 +7164,17 @@ var SC_SPONSORS = [{ n: 'NABIL AHMED', p: 'data:image/jpeg;base64,/9j/4AAQSkZJRg
     if (!scIsDuel(t) || t.status !== 'ko') return null;
     var pd = scDuelPending(t); if (!pd) return null;
     var lab = scStL(pd.stage), box = h('section', { class: 'home-panel sc-nextdraw' });
+    if (pd.ready && pd.item.kind === 'pi') {
+      var bd = scDuelBuild(pd.item, pd.pool, false), rk = function (id) { return bn(pd.pool.indexOf(id) + 1) + ' নম্বর · ' + scNm(t, id); };
+      box.append(h('div', { class: 'sc-ct' }, '⚔️ ' + lab + ' · ম্যাচ প্রস্তুত'), h('p', { class: 'muted small' }, 'র‍্যাংক অনুযায়ী ঠিক হয়েছে — প্লে-ইনে র‍্যান্ডম ড্র নেই। ' + scStL((scDuelPlan((t.parts || []).length)[pd.i + 1] || { stage: 'xf' }).stage) + '-এর লাইভ র‍্যান্ডম ড্র হবে প্লে-ইন শেষে জয়ী নিশ্চিত হলে।'));
+      var pvp = h('div', { class: 'sc-pv' });
+      bd.direct.forEach(function (id) { pvp.append(h('div', { class: 'sc-pvg' }, h('b', null, '⭐ সরাসরি'), h('span', { class: 'cp' }, rk(id)))); });
+      bd.ties.forEach(function (x) { pvp.append(h('div', { class: 'sc-pvg' }, h('b', null, 'প্লে-ইন ' + bn(x.idx)), h('span', { class: 'cp' }, rk(x.a)), h('span', null, 'vs'), h('span', { class: 'cp' }, rk(x.b)))); });
+      box.append(pvp);
+      if (!S.canWrite) { box.append(h('p', { class: 'muted small' }, 'অ্যাডমিন শীঘ্রই প্লে-ইন ম্যাচ তৈরি করবেন।')); return box; }
+      box.append(h('button', { class: 'btn block', onclick: function () { scDuelConfirmNext(t, bd); } }, '✅ প্লে-ইন ম্যাচ তৈরি করুন'));
+      return box;
+    }
     if (!pd.ready) { box.append(h('div', { class: 'sc-ct' }, '⏳ ' + lab + ' · ড্র'), h('p', { class: 'muted small' }, pd.left ? 'আগের রাউন্ডের আরও ' + bn(pd.left) + 'টা টাই শেষ হলে ' + lab + '-এর র‍্যান্ডম ড্র হবে।' : 'র‍্যাংক তৈরি হচ্ছে…')); return box; }
     box.append(h('div', { class: 'sc-ct' }, '🎲 ' + lab + ' · ড্র প্রস্তুত'), h('p', { class: 'muted small' }, bn(pd.pool.length) + ' জনের মধ্যে র‍্যান্ডম ড্রে প্রতিপক্ষ ঠিক হবে।'));
     if (!S.canWrite) { box.append(h('p', { class: 'muted small' }, 'অ্যাডমিন শীঘ্রই লাইভ ড্র করবেন।')); return box; }
